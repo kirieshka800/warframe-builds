@@ -31,7 +31,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
 
     function install(slot, card) {
         const id = card?.dataset.catalogMod;
-        if (!id) return;
+        if (!id || catalog.closest('[data-draft-url]').dataset.busy === 'true') return;
         if (!allowed.get(slot).has(id)) {
             status.textContent = 'Этот мод не подходит для выбранного слота.';
             return;
@@ -48,7 +48,6 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         select.value = id;
         select.dispatchEvent(new Event('change'));
         rank.value = '0';
-        status.textContent = 'Устанавливаем мод…';
         form.requestSubmit();
     }
 
@@ -106,6 +105,13 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         card => [Number(card.dataset.catalogMod), card]));
     const token = board.querySelector('[name=__RequestVerificationToken]').value;
     const draft = new Map();
+    const discard = board.querySelector('[data-discard-draft]');
+    const plan = board.querySelector('[data-editor-plan]');
+    const notes = board.querySelector('[data-plan-notes]');
+    const formasLabel = document.querySelector('[data-build-formas]');
+    let savedDraft;
+    let formasCount = null;
+    let overloaded = false;
     let version = board.dataset.buildVersion;
     let changed = false;
     let busy = false;
@@ -117,6 +123,24 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
             rank: Number(slot.querySelector('[data-rank]').value),
             polarity: slot.querySelector('[name=polarity]').value
         };
+    }
+
+    function synchronizeSlot(slot, value) {
+        const search = slot.querySelector('[data-mod-search]');
+        const select = slot.querySelector('[data-mod-select]');
+        search.value = '';
+        search.dispatchEvent(new Event('input'));
+        select.value = String(value.modId);
+        select.dispatchEvent(new Event('change'));
+        slot.querySelector('[data-rank]').value = String(value.rank);
+        slot.querySelector('[name=polarity]').value = value.polarity;
+    }
+
+    function updateControls() {
+        board.dataset.busy = String(busy);
+        save.disabled = busy || !changed || overloaded;
+        discard.disabled = busy || !changed;
+        plan.querySelector('button').disabled = busy;
     }
 
     function renderSlot(slot, value) {
@@ -143,6 +167,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
     }
 
     function renderStats(stats) {
+        overloaded = stats.usedCapacity > stats.capacity;
         const capacity = board.querySelector('[data-draft-capacity] strong');
         capacity.textContent = stats.usedCapacity + ' / ' + stats.capacity;
         capacity.classList.toggle('over-capacity', stats.usedCapacity > stats.capacity);
@@ -162,17 +187,42 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         });
     }
 
-    async function send(configuration, saving) {
-        const response = await fetch(board.dataset.draftUrl, {
+    async function request(url, payload) {
+        const response = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
-            body: JSON.stringify({ version, slots: Array.from(configuration.values()), save: saving })
+            body: JSON.stringify({ version, ...payload })
         });
-        if (!response.ok) throw new Error(await response.text() || 'Не удалось обновить черновик.');
+        if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+            const detail = response.headers.get('content-type')?.startsWith('text/plain')
+                ? await response.text() : '';
+            throw new Error(detail || 'Не удалось обновить сборку. Проверьте вход и повторите попытку.');
+        }
         return response.json();
     }
 
+    const send = (configuration, saving) => request(board.dataset.draftUrl, {
+        slots: Array.from(configuration.values()), save: saving, formasCount
+    });
+
+    function renderConfiguration(configuration, stats) {
+        for (const slot of slots) {
+            const value = configuration.get(Number(slot.dataset.slotIndex));
+            draft.set(value.index, value);
+            synchronizeSlot(slot, value);
+            renderSlot(slot, value);
+        }
+        renderStats(stats);
+    }
+
     slots.forEach(slot => {
+        const editor = slot.querySelector('details');
+        editor.addEventListener('toggle', () => {
+            if (!editor.open) return;
+            slots.forEach(other => {
+                if (other !== slot) other.querySelector('details').open = false;
+            });
+        });
         const start = read(slot);
         draft.set(start.index, start);
         slot.querySelectorAll('form').forEach(form => form.addEventListener('submit', async event => {
@@ -185,7 +235,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
                 : { ...previous, polarity: candidate.polarity };
             const configuration = new Map(draft).set(update.index, update);
             busy = true;
-            save.disabled = true;
+            updateControls();
             try {
                 const stats = await send(configuration, false);
                 draft.set(update.index, update);
@@ -196,29 +246,77 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
                     ? 'Перегрузка на ' + (stats.usedCapacity - stats.capacity) + '. Освободите вместимость перед сохранением.'
                     : 'Черновик обновлён.';
             } catch (error) {
-                const search = slot.querySelector('[data-mod-search]');
-                const select = slot.querySelector('[data-mod-select]');
-                search.value = '';
-                search.dispatchEvent(new Event('input'));
-                select.value = String(previous.modId);
-                select.dispatchEvent(new Event('change'));
-                slot.querySelector('[data-rank]').value = String(previous.rank);
-                slot.querySelector('[name=polarity]').value = previous.polarity;
+                synchronizeSlot(slot, previous);
                 message.textContent = error.message;
             } finally {
                 busy = false;
-                save.disabled = !changed;
+                updateControls();
             }
         }));
+    });
+
+    savedDraft = new Map(draft);
+
+    plan.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (busy) return;
+        if (!window.confirm('Заполнить черновик автоподбором? Текущие моды и полярности в редакторе будут заменены.')) return;
+        busy = true;
+        updateControls();
+        try {
+            const fields = new FormData(plan);
+            const result = await request(board.dataset.planUrl, {
+                goal: fields.get('goal'), maxFormas: Number(fields.get('maxFormas'))
+            });
+            renderConfiguration(new Map(result.slots.map(slot => [slot.index, slot])), result.stats);
+            formasCount = result.formasCount;
+            if (formasLabel) formasLabel.textContent = formasCount;
+            notes.replaceChildren(...result.notes.map(note => {
+                const item = document.createElement('li');
+                item.textContent = note;
+                return item;
+            }));
+            notes.hidden = !result.notes.length;
+            changed = true;
+            message.textContent = 'Подбор в черновике. Проверьте моды и сохраните сборку.';
+        } catch (error) {
+            message.textContent = error.message;
+        } finally {
+            busy = false;
+            updateControls();
+        }
+    });
+
+    let savedFormas = formasLabel?.textContent;
+    discard.addEventListener('click', async () => {
+        if (busy || !changed || !window.confirm('Сбросить несохранённый черновик?')) return;
+        busy = true;
+        updateControls();
+        try {
+            renderConfiguration(savedDraft, await send(savedDraft, false));
+            formasCount = null;
+            if (formasLabel) formasLabel.textContent = savedFormas;
+            notes.hidden = true;
+            changed = false;
+            message.textContent = 'Восстановлена сохранённая сборка.';
+        } catch (error) {
+            message.textContent = error.message;
+        } finally {
+            busy = false;
+            updateControls();
+        }
     });
 
     save.addEventListener('click', async () => {
         if (busy || !changed) return;
         busy = true;
-        save.disabled = true;
+        updateControls();
         try {
             const result = await send(draft, true);
             version = result.version;
+            savedDraft = new Map(draft);
+            savedFormas = formasLabel?.textContent;
+            formasCount = null;
             renderStats(result.stats);
             changed = false;
             message.textContent = 'Сборка сохранена.';
@@ -226,7 +324,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
             message.textContent = error.message;
         } finally {
             busy = false;
-            save.disabled = !changed;
+            updateControls();
         }
     });
     window.addEventListener('beforeunload', event => {

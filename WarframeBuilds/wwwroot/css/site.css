@@ -153,3 +153,33 @@
     .mod-board.with-catalog { grid-template-columns: minmax(0, 1fr); }
     .mod-board.with-catalog > .slot-grid { grid-column: 1; grid-row: 2; }
 }
+
+.editor-heading { padding-block: 22px 12px; }
+.editor-heading h1 { font-size: clamp(26px, 4vw, 42px); overflow-wrap: anywhere; }
+.editor-toolbar {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    margin-bottom: 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.editor-toolbar p { margin: 0; color: var(--muted); }
+.editor-auto summary { cursor: pointer; color: var(--accent); }
+.editor-auto form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.editor-auto label { flex: 1 1 130px; margin: 0; }
+.editor-auto button { margin-bottom: 0; }
+.editor-auto ul[hidden] { display: none; }
+.build-workspace .slot { min-width: 0; }
+.build-workspace .slot-content { min-height: 100px; padding: 10px 6px; }
+.build-workspace .slot-content h3 { font-size: 14px; overflow-wrap: anywhere; }
+.build-workspace .slot-heading { padding: 7px 8px; }
+.build-workspace .slot-editor summary { font-size: 12px; }
+.build-workspace .slot-grid [data-special-slot="true"] { order: -1; border-style: dashed; }
+@media (min-width: 1024px) {
+    .build-workspace .side-catalog { position: sticky; top: 12px; }
+}
+@media (min-width: 1201px) {
+    .build-workspace .slot-grid .slot:has(details[open]) { grid-column: span 2; }
+}

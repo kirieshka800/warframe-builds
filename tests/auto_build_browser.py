@@ -8,7 +8,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),headless=True,args=['--no-sandbox'])
  c=browser.new_context(viewport={'width':1440,'height':1000},reduced_motion='reduce');page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(BASE+'/auth/profile');page.locator('[name=displayName]').fill('Auto browser');page.get_by_role('button',name='Создать профиль',exact=True).click();page.wait_for_url('**/Builds?mine=*')
- page.get_by_role('link',name='Подобрать билд',exact=True).click();expect(page.locator('h1')).to_have_text('От цели — к сборке.')
+ page.goto(BASE+'/AutoBuild');expect(page.locator('h1')).to_have_text('От цели — к сборке.')
  page.locator('[name="Input.WarframeId"]').select_option(label='Rhino');page.locator('[data-auto-goal]').select_option('survival');page.locator('[name="Input.MaxFormas"]').fill('2');page.locator('[name="Input.HasReactor"][type=checkbox]').uncheck();page.locator('[data-auto-generate]').click();page.wait_for_url('**/AutoBuild/Proposal?token=*')
  expect(page.locator('h1')).to_contain_text('Выживаемость');expect(page.locator('[data-testid=auto-preview-slots]')).to_contain_text('Vitality');expect(page.locator('[data-auto-confirm]')).to_be_enabled()
  # Reload keeps the same proposal and preserves no-write-until-confirm flow.

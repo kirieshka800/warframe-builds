@@ -9,7 +9,34 @@ namespace WarframeBuilds.Controllers;
 public partial class BuildsController
 {
     public sealed record DraftSlot(int Index, int ModId, int Rank, string Polarity);
-    public sealed record DraftRequest(DateTime Version, List<DraftSlot> Slots, bool Save);
+    public sealed record DraftRequest(DateTime Version, List<DraftSlot> Slots, bool Save, int? FormasCount);
+
+    public sealed record EditorPlanRequest(DateTime Version, string Goal, int MaxFormas);
+
+    [HttpPost, Authorize]
+    public async Task<IActionResult> EditorPlan(int id, [FromBody] EditorPlanRequest? input)
+    {
+        var build = await FullBuilds.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id);
+        if (build == null) return NotFound();
+        if (!Owns(build)) return Forbid();
+        if (input == null || !ModelState.IsValid || input.MaxFormas is < 0 or > 8 ||
+            input.Goal == null || !AutoBuildPlanner.Goals(build.IsWeapon).ContainsKey(input.Goal))
+            return BadRequest("Выберите цель и бюджет от 0 до 8 форм.");
+        if (input.Version != build.UpdatedAt)
+            return Conflict("Билд изменился в другой вкладке. Обновите страницу.");
+
+        var catalog = await db.Mods.AsNoTracking().OrderBy(mod => mod.Id).ToListAsync();
+        var plan = AutoBuildPlanner.Plan(build, catalog, input.Goal, input.MaxFormas);
+        if (!plan.Build.BuildMods.Any(slot => slot.ModId.HasValue))
+            return BadRequest("В каталоге мало данных для подбора. Проверьте доступные моды.");
+
+        var slots = ModCompatibility.ValidSlots(build).Select(index =>
+        {
+            var slot = plan.Build.BuildMods.FirstOrDefault(mod => mod.SlotIndex == index);
+            return new DraftSlot(index, slot?.ModId ?? 0, slot?.CurrentRank ?? 0, slot?.SlotPolarity ?? "None");
+        });
+        return Json(new { slots, stats = BuildCalculator.Calculate(plan.Build), plan.Build.FormasCount, plan.Notes });
+    }
 
     [HttpPost, Authorize]
     public async Task<IActionResult> Draft(int id, [FromBody] DraftRequest? input)
@@ -21,6 +48,7 @@ public partial class BuildsController
         if (input.Version != build.UpdatedAt)
             return Conflict("Билд изменился в другой вкладке. Обновите страницу.");
 
+        if (input.FormasCount is < 0 or > 100) return BadRequest("Недопустимое количество форм.");
         var validSlots = ModCompatibility.ValidSlots(build);
         if (input.Slots.Count != validSlots.Length ||
             !input.Slots.Select(slot => slot.Index).Order().SequenceEqual(validSlots.Order()))
@@ -74,6 +102,7 @@ public partial class BuildsController
             slot.SlotPolarity = candidate.SlotPolarity;
         }
 
+        if (input.FormasCount.HasValue) build.FormasCount = input.FormasCount.Value;
         var now = DateTime.UtcNow;
         build.UpdatedAt = now.AddTicks(-(now.Ticks % 10));
         try
