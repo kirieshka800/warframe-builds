@@ -459,3 +459,12 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         if (changed) event.preventDefault();
     });
 })();
+
+document.querySelectorAll('[data-quota-reset]').forEach(time => {
+    const date = new Date(time.dateTime);
+    if (!Number.isNaN(date.valueOf())) {
+        time.textContent = date.toLocaleString('ru', {
+            day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
+        }) + ' по вашему времени';
+    }
+});

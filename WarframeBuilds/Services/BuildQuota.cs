@@ -10,6 +10,36 @@ public sealed class BuildQuota(ApplicationDbContext db, IConfiguration configura
     public int DailyPerProfile => Math.Max(1, configuration.GetValue("BuildLimits:DailyPerProfile", 20));
     public int DailyTotal => Math.Max(1, configuration.GetValue("BuildLimits:DailyTotal", 500));
 
+    public sealed record Meter(int Used, int Limit)
+    {
+        public int Remaining => Math.Max(0, Limit - Used);
+    }
+
+    public sealed record Usage(Meter Saved, Meter Today, Meter SiteToday, DateTime ResetsAt);
+
+    private Task<int> CountSaved(string ownerId, CancellationToken ct) =>
+        db.Builds.CountAsync(build => build.UserId == ownerId, ct);
+
+    private Task<int> CountSite(DateTime day, CancellationToken ct) =>
+        db.Database.SqlQuery<int>($"""
+            SELECT COUNT(*)::int AS "Value" FROM "BuildCreationEvents" WHERE "Day" = {day}
+            """).SingleAsync(ct);
+
+    private Task<int> CountPersonal(DateTime day, string ownerId, CancellationToken ct) =>
+        db.Database.SqlQuery<int>($"""
+            SELECT COUNT(*)::int AS "Value" FROM "BuildCreationEvents" WHERE "Day" = {day} AND "UserId" = {ownerId}
+            """).SingleAsync(ct);
+
+    public async Task<Usage> GetUsage(string ownerId, CancellationToken ct)
+    {
+        var day = DateTime.UtcNow.Date;
+        return new Usage(
+            new Meter(await CountSaved(ownerId, ct), PerProfile),
+            new Meter(await CountPersonal(day, ownerId, ct), DailyPerProfile),
+            new Meter(await CountSite(day, ct), DailyTotal),
+            day.AddDays(1));
+    }
+
     // All writers and resets share a transaction lock, including across app instances.
     private Task Lock(CancellationToken ct) =>
         db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(913224, 1)", ct);
@@ -24,7 +54,7 @@ public sealed class BuildQuota(ApplicationDbContext db, IConfiguration configura
             : null;
         await Lock(ct);
 
-        if (await db.Builds.CountAsync(b => b.UserId == build.UserId, ct) >= PerProfile)
+        if (await CountSaved(build.UserId, ct) >= PerProfile)
             return $"В профиле уже есть {PerProfile} сборок. Освободите место в разделе «Мои билды».";
 
         var day = DateTime.UtcNow.Date;
@@ -32,14 +62,10 @@ public sealed class BuildQuota(ApplicationDbContext db, IConfiguration configura
             DELETE FROM "BuildCreationEvents" WHERE "Day" < {day}
             """, ct);
 
-        var total = await db.Database.SqlQuery<int>($"""
-            SELECT COUNT(*)::int AS "Value" FROM "BuildCreationEvents" WHERE "Day" = {day}
-            """).SingleAsync(ct);
+        var total = await CountSite(day, ct);
         if (total >= DailyTotal) return "Общий дневной лимит исчерпан. Попробуйте после полуночи UTC.";
 
-        var personal = await db.Database.SqlQuery<int>($"""
-            SELECT COUNT(*)::int AS "Value" FROM "BuildCreationEvents" WHERE "Day" = {day} AND "UserId" = {build.UserId}
-            """).SingleAsync(ct);
+        var personal = await CountPersonal(day, build.UserId, ct);
         if (personal >= DailyPerProfile)
             return $"Дневной лимит профиля исчерпан ({DailyPerProfile}). Попробуйте после полуночи UTC.";
 

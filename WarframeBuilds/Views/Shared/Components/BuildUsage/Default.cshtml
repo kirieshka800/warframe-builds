@@ -1,0 +1,30 @@
+@model BuildQuota.Usage
+@{
+    var meters = new[]
+    {
+        (Label: "Создано сегодня", Data: Model.Today, Unit: "на сегодня"),
+        (Label: "Сборок в профиле", Data: Model.Saved, Unit: "в профиле"),
+        (Label: "Создано на сайте сегодня", Data: Model.SiteToday, Unit: "на весь сайт")
+    };
+    var available = meters.Min(item => item.Data.Remaining);
+}
+<section class="panel quota-panel" aria-label="Лимиты сборок">
+    <div class="quota-heading">
+        <h2>Лимиты сборок</h2>
+        <strong>Можно создать сейчас: @available</strong>
+    </div>
+    <div class="quota-grid">
+        @foreach (var item in meters)
+        {
+            <div class="quota-meter @(item.Data.Remaining == 0 ? "quota-full" : "")">
+                <div class="quota-heading">
+                    <span>@item.Label</span>
+                    <strong>@item.Data.Used / @item.Data.Limit</strong>
+                </div>
+                <progress aria-label="@item.Label" value="@Math.Min(item.Data.Used, item.Data.Limit)" max="@item.Data.Limit"></progress>
+                <small>Осталось @item.Unit: @item.Data.Remaining</small>
+            </div>
+        }
+    </div>
+    <p class="muted small">Дневные лимиты обновятся <time datetime="@Model.ResetsAt.ToString("O")" data-quota-reset>@Model.ResetsAt.ToString("dd.MM HH:mm") UTC</time>.</p>
+</section>

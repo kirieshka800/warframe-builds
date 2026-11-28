@@ -1,5 +1,9 @@
 @model BuildCatalogViewModel
 @{ViewData["Title"]="Билды сообщества";}<section class="page-heading heading-row"><div><span class="eyebrow">МАСТЕРСКАЯ СООБЩЕСТВА</span><h1>Каталог билдов</h1><p>Варфреймы и оружие. Идеи для твоего следующего выхода.</p></div><a class="button primary" href="/Builds/Create">＋ Создать билд</a></section>
+@if (Model.Mine)
+{
+    @await Component.InvokeAsync("BuildUsage")
+}
 @if(Model.CanResetDailyLimits)
 {
     <form action="/Builds/ResetDailyLimits" method="post" data-confirm="Сбросить дневные лимиты для всех пользователей?">
