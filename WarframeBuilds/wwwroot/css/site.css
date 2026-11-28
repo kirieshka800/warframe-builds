@@ -118,3 +118,24 @@
     object-fit: contain;
     margin-bottom: 6px;
 }
+
+.mod-board.with-catalog {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 225px);
+    gap: 14px;
+    align-items: start;
+}
+.mod-board.with-catalog .slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.side-catalog { min-width: 0; padding: 12px; }
+.side-catalog h2 { font-size: 18px; margin: 0 0 8px; }
+.side-catalog-list { display: grid; gap: 8px; max-height: 60vh; overflow: auto; }
+.side-catalog-list button { display: grid; gap: 3px; cursor: grab; overflow-wrap: anywhere; }
+.side-catalog-list img { width: 100%; height: 78px; object-fit: contain; }
+.side-catalog-list [hidden], .slot-drop-button[hidden] { display: none; }
+.slot-drop-button { margin: 8px; }
+.slot.accepts-mod { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-width: 740px) {
+    .mod-board.with-catalog { grid-template-columns: minmax(0, 1fr); }
+    .side-catalog { grid-row: 1; }
+    .side-catalog-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 32vh; }
+}
