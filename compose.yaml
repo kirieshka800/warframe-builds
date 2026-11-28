@@ -19,6 +19,7 @@ services:
     environment:
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=warframe;Username=warframe;Password=${DB_PASSWORD:-warframe_local_dev}
       Authentication__AllowLocalProfiles: 'true'
+      Moderation__BuildDeletionUserId: "${BUILD_DELETION_USER_ID-https://steamcommunity.com/openid/id/76561199183831291}"
     volumes:
       - app-keys:/app/App_Data
     depends_on:

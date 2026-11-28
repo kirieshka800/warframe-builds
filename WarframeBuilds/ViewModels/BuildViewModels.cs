@@ -25,6 +25,7 @@ public class BuildEditorViewModel
     public BuildStatistics Stats { get; set; } = null!;
     public List<Mod> Mods { get; set; } = new();
     public bool IsOwner { get; set; }
+    public bool CanDelete { get; set; }
     public List<BuildComment> Comments { get; set; } = new();
 }
 public class BuildCatalogViewModel

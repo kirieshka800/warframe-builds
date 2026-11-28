@@ -7,10 +7,17 @@ using WarframeBuilds.Models;
 using WarframeBuilds.Services;
 using WarframeBuilds.ViewModels;
 namespace WarframeBuilds.Controllers;
-public partial class BuildsController(ApplicationDbContext db) : Controller
+public partial class BuildsController(ApplicationDbContext db, IConfiguration configuration) : Controller
 {
  private string OwnerId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
  private bool Owns(Build b) => OwnerId.Length>0 && b.UserId==OwnerId;
+ private bool CanDelete(Build build)
+ {
+  if (Owns(build)) return true;
+  var moderatorId = configuration["Moderation:BuildDeletionUserId"];
+  return build.IsPublic && User.Identity?.IsAuthenticated == true &&
+   !string.IsNullOrWhiteSpace(moderatorId) && string.Equals(OwnerId, moderatorId, StringComparison.Ordinal);
+ }
  private IQueryable<Build> VisibleBuilds =>
   db.Builds.Where(build => build.IsPublic || (OwnerId != "" && build.UserId == OwnerId));
 
@@ -64,7 +71,7 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
  [HttpGet, ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)] public async Task<IActionResult> Details(int id)
  {
   var b=await FullBuilds.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);if(b==null)return NotFound();
-  return View(new BuildEditorViewModel{Build=b,Stats=BuildCalculator.Calculate(b),IsOwner=Owns(b),Mods=await db.Mods.AsNoTracking().OrderBy(x=>x.Name).ToListAsync(),Comments=await db.BuildComments.AsNoTracking().Where(x=>x.BuildId==id).OrderByDescending(x=>x.CreatedAt).Take(100).ToListAsync()});
+  return View(new BuildEditorViewModel{Build=b,Stats=BuildCalculator.Calculate(b),IsOwner=Owns(b),CanDelete=CanDelete(b),Mods=await db.Mods.AsNoTracking().OrderBy(x=>x.Name).ToListAsync(),Comments=await db.BuildComments.AsNoTracking().Where(x=>x.BuildId==id).OrderByDescending(x=>x.CreatedAt).Take(100).ToListAsync()});
  }
  [HttpGet] public async Task<IActionResult> ViewBuild(int id) =>
   await VisibleBuilds.AnyAsync(build => build.Id == id)
@@ -129,7 +136,14 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
  }
  [HttpPost,Authorize]public async Task<IActionResult> Delete(int id)
  {
-  var b=await VisibleBuilds.FirstOrDefaultAsync(build => build.Id == id);if(b==null)return NotFound();if(!Owns(b))return Forbid();db.Builds.Remove(b);await Save();TempData["Success"]="Билд удалён.";return RedirectToAction(nameof(Index),new{mine=true});
+  var build = await VisibleBuilds.FirstOrDefaultAsync(b => b.Id == id);
+  if (build == null) return NotFound();
+  if (!CanDelete(build)) return Forbid();
+
+  var ownBuild = Owns(build);
+  db.Builds.Remove(build);
+  if (await Save()) TempData["Success"] = "Билд удалён.";
+  return RedirectToAction(nameof(Index), new { mine = ownBuild });
  }
  [HttpPost,Authorize]public async Task<IActionResult> Duplicate(int id)
  {

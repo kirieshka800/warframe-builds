@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 namespace WarframeBuilds.Controllers;
 public class AuthController(IConfiguration config) : Controller
 {
@@ -16,5 +17,12 @@ public class AuthController(IConfiguration config) : Controller
   await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,new ClaimsPrincipal(new ClaimsIdentity(claims,CookieAuthenticationDefaults.AuthenticationScheme)),new AuthenticationProperties{IsPersistent=true});
   TempData["Success"]="Локальный профиль создан. Для постоянного доступа с разных устройств используйте Steam; экспортируйте важные билды в JSON.";return RedirectToAction("Index","Builds",new{mine=true});
  }
+ [Authorize, HttpGet("auth/account-id"), ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)]
+ public IActionResult AccountId()
+ {
+  var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+  return string.IsNullOrEmpty(id) ? NotFound() : Content(id, "text/plain");
+ }
+
  [HttpPost("auth/logout")]public async Task<IActionResult> Logout(){await HttpContext.SignOutAsync();return RedirectToAction("Index","Home");}
 }
