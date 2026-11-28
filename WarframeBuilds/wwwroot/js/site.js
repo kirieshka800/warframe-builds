@@ -21,7 +21,6 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
     const dragType = 'application/x-tenno-mod';
     let selected = null;
     let dragging = null;
-    let pending = false;
 
     function highlight(card) {
         const id = card?.dataset.catalogMod;
@@ -32,7 +31,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
 
     function install(slot, card) {
         const id = card?.dataset.catalogMod;
-        if (!id || pending) return;
+        if (!id) return;
         if (!allowed.get(slot).has(id)) {
             status.textContent = 'Этот мод не подходит для выбранного слота.';
             return;
@@ -42,17 +41,13 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         const search = form.querySelector('[data-mod-search]');
         const select = form.querySelector('[data-mod-select]');
         const rank = form.querySelector('[data-rank]');
-        if (select.value === id) {
-            status.textContent = 'Этот мод уже установлен в данном слоте.';
-            return;
-        }
+        if (select.value === id) return;
 
         search.value = '';
         search.dispatchEvent(new Event('input'));
         select.value = id;
         select.dispatchEvent(new Event('change'));
         rank.value = '0';
-        pending = true;
         status.textContent = 'Устанавливаем мод…';
         form.requestSubmit();
     }
@@ -97,5 +92,144 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
             event.preventDefault();
             install(slot, dragging);
         });
+    });
+})();
+
+(() => {
+    const save = document.querySelector('[data-save-draft]');
+    if (!save) return;
+
+    const board = save.closest('[data-draft-url]');
+    const message = board.querySelector('[data-draft-status]');
+    const slots = Array.from(board.querySelectorAll('[data-drop-slot]'));
+    const cards = new Map(Array.from(board.querySelectorAll('[data-catalog-mod]'),
+        card => [Number(card.dataset.catalogMod), card]));
+    const token = board.querySelector('[name=__RequestVerificationToken]').value;
+    const draft = new Map();
+    let version = board.dataset.buildVersion;
+    let changed = false;
+    let busy = false;
+
+    function read(slot) {
+        return {
+            index: Number(slot.dataset.slotIndex),
+            modId: Number(slot.querySelector('[data-mod-select]').value),
+            rank: Number(slot.querySelector('[data-rank]').value),
+            polarity: slot.querySelector('[name=polarity]').value
+        };
+    }
+
+    function renderSlot(slot, value) {
+        const card = cards.get(value.modId);
+        const content = slot.querySelector('[data-slot-content]');
+        const name = document.createElement('h3');
+        name.textContent = card?.dataset.modName ?? 'Свободный слот';
+        content.replaceChildren();
+        const image = card?.querySelector('img');
+        if (image) {
+            const preview = image.cloneNode();
+            preview.className = 'installed-mod-image';
+            preview.addEventListener('error', () => preview.remove());
+            content.append(preview);
+        }
+        content.append(name);
+        if (card) {
+            const rank = document.createElement('p');
+            rank.textContent = 'Ранг ' + value.rank;
+            content.append(rank);
+        }
+        slot.classList.toggle('equipped', Boolean(card));
+        slot.querySelector('[data-slot-polarity]').textContent = value.polarity;
+    }
+
+    function renderStats(stats) {
+        const capacity = board.querySelector('[data-draft-capacity] strong');
+        capacity.textContent = stats.usedCapacity + ' / ' + stats.capacity;
+        capacity.classList.toggle('over-capacity', stats.usedCapacity > stats.capacity);
+        const progress = board.querySelector('[data-testid=build-statistics] progress');
+        progress.max = stats.capacity;
+        progress.value = Math.min(stats.usedCapacity, stats.capacity);
+
+        board.querySelectorAll('[data-stat]').forEach(item => {
+            const key = item.dataset.stat;
+            let value = stats[key[0].toLowerCase() + key.slice(1)];
+            if (typeof value !== 'number') return;
+            const chance = key.endsWith('Chance');
+            const percent = chance || key.startsWith('Ability');
+            if (chance) value *= 100;
+            item.textContent = value.toLocaleString('ru', { maximumFractionDigits: 2 }) +
+                (percent ? '%' : key === 'CriticalMultiplier' ? '×' : key === 'ReloadTime' ? ' с' : '');
+        });
+    }
+
+    async function send(configuration, saving) {
+        const response = await fetch(board.dataset.draftUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
+            body: JSON.stringify({ version, slots: Array.from(configuration.values()), save: saving })
+        });
+        if (!response.ok) throw new Error(await response.text() || 'Не удалось обновить черновик.');
+        return response.json();
+    }
+
+    slots.forEach(slot => {
+        const start = read(slot);
+        draft.set(start.index, start);
+        slot.querySelectorAll('form').forEach(form => form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (busy) return;
+            const candidate = read(slot);
+            const previous = draft.get(candidate.index);
+            const update = form.matches('.mod-picker')
+                ? { ...previous, modId: candidate.modId, rank: candidate.rank }
+                : { ...previous, polarity: candidate.polarity };
+            const configuration = new Map(draft).set(update.index, update);
+            busy = true;
+            save.disabled = true;
+            try {
+                const stats = await send(configuration, false);
+                draft.set(update.index, update);
+                renderSlot(slot, update);
+                renderStats(stats);
+                changed = true;
+                message.textContent = stats.usedCapacity > stats.capacity
+                    ? 'Перегрузка на ' + (stats.usedCapacity - stats.capacity) + '. Освободите вместимость перед сохранением.'
+                    : 'Черновик обновлён.';
+            } catch (error) {
+                const search = slot.querySelector('[data-mod-search]');
+                const select = slot.querySelector('[data-mod-select]');
+                search.value = '';
+                search.dispatchEvent(new Event('input'));
+                select.value = String(previous.modId);
+                select.dispatchEvent(new Event('change'));
+                slot.querySelector('[data-rank]').value = String(previous.rank);
+                slot.querySelector('[name=polarity]').value = previous.polarity;
+                message.textContent = error.message;
+            } finally {
+                busy = false;
+                save.disabled = !changed;
+            }
+        }));
+    });
+
+    save.addEventListener('click', async () => {
+        if (busy || !changed) return;
+        busy = true;
+        save.disabled = true;
+        try {
+            const result = await send(draft, true);
+            version = result.version;
+            renderStats(result.stats);
+            changed = false;
+            message.textContent = 'Сборка сохранена.';
+        } catch (error) {
+            message.textContent = error.message;
+        } finally {
+            busy = false;
+            save.disabled = !changed;
+        }
+    });
+    window.addEventListener('beforeunload', event => {
+        if (changed) event.preventDefault();
     });
 })();

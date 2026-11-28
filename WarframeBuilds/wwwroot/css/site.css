@@ -139,3 +139,17 @@
     .side-catalog { grid-row: 1; }
     .side-catalog-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 32vh; }
 }
+
+.mod-board.with-catalog {
+    grid-template-columns: minmax(145px, 210px) minmax(0, 1fr);
+}
+.mod-board.with-catalog > .side-catalog { grid-column: 1; grid-row: 1; }
+.mod-board.with-catalog > .slot-grid { grid-column: 2; grid-row: 1; }
+.mod-board.with-catalog .slot-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1200px) {
+    .mod-board.with-catalog .slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 740px) {
+    .mod-board.with-catalog { grid-template-columns: minmax(0, 1fr); }
+    .mod-board.with-catalog > .slot-grid { grid-column: 1; grid-row: 2; }
+}
