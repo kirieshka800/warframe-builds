@@ -23,6 +23,7 @@ public static class CatalogSeeder
   foreach(var seed in JsonSerializer.Deserialize<List<Mod>>(ModsJson)!)
   {
    var row=existingMods.FirstOrDefault(x=>x.Name==seed.Name);
+   if(row!=null && string.IsNullOrWhiteSpace(row.ImageName)) row.ImageName=seed.ImageName;
    if(row!=null && (string.IsNullOrWhiteSpace(row.Compatibility)||string.IsNullOrWhiteSpace(row.LevelStatsJson)))
    {row.Compatibility=seed.Compatibility;row.Type=seed.Type;row.IsExilus=seed.IsExilus;row.LevelStatsJson=seed.LevelStatsJson;row.UniqueName=seed.UniqueName;row.BaseDrain=seed.BaseDrain;row.MaxRank=seed.MaxRank;row.Polarity=seed.Polarity;}
   }
