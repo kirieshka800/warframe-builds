@@ -15,7 +15,7 @@ services:
   web:
     build: .
     ports:
-      - '127.0.0.1:5026:8080'
+      - "${WEB_BIND_IP:-127.0.0.1}:5026:8080"
     environment:
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=warframe;Username=warframe;Password=${DB_PASSWORD:-warframe_local_dev}
       Authentication__AllowLocalProfiles: 'true'
