@@ -11,7 +11,10 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
 {
  private string OwnerId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
  private bool Owns(Build b) => OwnerId.Length>0 && b.UserId==OwnerId;
- private IQueryable<Build> FullBuilds => db.Builds.Include(b=>b.Warframe).Include(b=>b.Weapon).Include(b=>b.BuildMods).ThenInclude(s=>s.Mod);
+ private IQueryable<Build> VisibleBuilds =>
+  db.Builds.Where(build => build.IsPublic || (OwnerId != "" && build.UserId == OwnerId));
+
+ private IQueryable<Build> FullBuilds => VisibleBuilds.Include(b=>b.Warframe).Include(b=>b.Weapon).Include(b=>b.BuildMods).ThenInclude(s=>s.Mod);
  private async Task<CreateBuildViewModel> Form(CreateBuildInput input) => new(){Input=input,Warframes=await db.Warframes.OrderBy(x=>x.Name).ToListAsync(),Weapons=await db.Weapons.OrderBy(x=>x.Name).ToListAsync()};
  [HttpGet,Authorize] public async Task<IActionResult> Create(int? warframeId,int? weaponId) => View(await Form(new(){Title="",WarframeId=warframeId,WeaponId=weaponId,TargetType=weaponId.HasValue?"weapon":"warframe"}));
  private async Task ValidateTarget(CreateBuildInput input)
@@ -26,15 +29,15 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
  {
   await ValidateTarget(input);
   if(!ModelState.IsValid)return View(await Form(input));
-  var b=new Build{Title=input.Title.Trim(),Description=input.Description?.Trim(),WarframeId=input.TargetType=="warframe"?input.WarframeId:null,WeaponId=input.TargetType=="weapon"?input.WeaponId:null,HasReactor=input.HasReactor,FormasCount=input.FormasCount,HelminthAbility=input.TargetType=="warframe"?input.HelminthAbility?.Trim():null,UserId=OwnerId,AuthorName=User.Identity?.Name??"Tenno"};
-  db.Builds.Add(b);await db.SaveChangesAsync();TempData["Success"]="Билд создан. Установите моды в слоты — изменения сохраняются автоматически.";return RedirectToAction(nameof(Details),new{id=b.Id});
+  var b=new Build{IsPublic=input.IsPublic,Title=input.Title.Trim(),Description=input.Description?.Trim(),WarframeId=input.TargetType=="warframe"?input.WarframeId:null,WeaponId=input.TargetType=="weapon"?input.WeaponId:null,HasReactor=input.HasReactor,FormasCount=input.FormasCount,HelminthAbility=input.TargetType=="warframe"?input.HelminthAbility?.Trim():null,UserId=OwnerId,AuthorName=User.Identity?.Name??"Tenno"};
+  db.Builds.Add(b);await db.SaveChangesAsync();TempData["Success"]="Билд создан. Установите моды в слоты — затем сохраните сборку.";return RedirectToAction(nameof(Details),new{id=b.Id});
  }
  [HttpGet] public async Task<IActionResult> Index(string? search,string? kind,bool mine=false,int page=1,string? sort=null,int? targetId=null)
  {
   if(mine && !User.Identity!.IsAuthenticated)return Challenge();
   search=search?.Trim();if(search?.Length>200)search=search[..200];
   var q=FullBuilds.AsNoTracking();
-  if(mine)q=q.Where(b=>b.UserId==OwnerId);
+  q=mine ? q.Where(b=>b.UserId==OwnerId) : q.Where(b=>b.IsPublic);
   if(kind=="warframe")q=q.Where(b=>b.WarframeId!=null);
   if(kind=="weapon")q=q.Where(b=>b.WeaponId!=null);
   if(!string.IsNullOrEmpty(search)){var text=search.ToLower();q=q.Where(b=>b.Title.ToLower().Contains(text)||b.AuthorName.ToLower().Contains(text)||(b.Warframe!=null&&b.Warframe.Name.ToLower().Contains(text))||(b.Weapon!=null&&b.Weapon.Name.ToLower().Contains(text)));}
@@ -58,16 +61,19 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
    Search=search,Kind=kind,Mine=mine,Page=page,Total=total,Sort=sort,TargetId=targetId
   });
  }
- [HttpGet] public async Task<IActionResult> Details(int id)
+ [HttpGet, ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)] public async Task<IActionResult> Details(int id)
  {
   var b=await FullBuilds.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);if(b==null)return NotFound();
   return View(new BuildEditorViewModel{Build=b,Stats=BuildCalculator.Calculate(b),IsOwner=Owns(b),Mods=await db.Mods.AsNoTracking().OrderBy(x=>x.Name).ToListAsync(),Comments=await db.BuildComments.AsNoTracking().Where(x=>x.BuildId==id).OrderByDescending(x=>x.CreatedAt).Take(100).ToListAsync()});
  }
- [HttpGet] public IActionResult ViewBuild(int id)=>RedirectToActionPermanent(nameof(Details),new{id});
+ [HttpGet] public async Task<IActionResult> ViewBuild(int id) =>
+  await VisibleBuilds.AnyAsync(build => build.Id == id)
+   ? RedirectToAction(nameof(Details), new { id })
+   : NotFound();
  [HttpGet,Authorize] public async Task<IActionResult> Edit(int id)
  {
-  var b=await db.Builds.FindAsync(id);if(b==null)return NotFound();if(!Owns(b))return Forbid();ViewBag.BuildId=id;
-  return View(await Form(new(){Title=b.Title,Description=b.Description,TargetType=b.IsWeapon?"weapon":"warframe",WarframeId=b.WarframeId,WeaponId=b.WeaponId,HasReactor=b.HasReactor,FormasCount=b.FormasCount,HelminthAbility=b.HelminthAbility}));
+  var b=await VisibleBuilds.FirstOrDefaultAsync(build => build.Id == id);if(b==null)return NotFound();if(!Owns(b))return Forbid();ViewBag.BuildId=id;
+  return View(await Form(new(){IsPublic=b.IsPublic,Title=b.Title,Description=b.Description,TargetType=b.IsWeapon?"weapon":"warframe",WarframeId=b.WarframeId,WeaponId=b.WeaponId,HasReactor=b.HasReactor,FormasCount=b.FormasCount,HelminthAbility=b.HelminthAbility}));
  }
  [HttpPost,Authorize] public async Task<IActionResult> Edit(int id,[Bind(Prefix="Input")]CreateBuildInput input)
  {
@@ -77,7 +83,7 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
   var oldReactor=b.HasReactor;b.HasReactor=input.HasReactor;var stats=BuildCalculator.Calculate(b);b.HasReactor=oldReactor;
   if(stats.UsedCapacity>stats.Capacity)ModelState.AddModelError("Input.HasReactor","Сначала уменьшите стоимость установленных модов.");
   if(!ModelState.IsValid){ViewBag.BuildId=id;return View(await Form(input));}
-  b.Title=input.Title.Trim();b.Description=input.Description?.Trim();b.FormasCount=input.FormasCount;b.HasReactor=input.HasReactor;b.HelminthAbility=b.IsWeapon?null:input.HelminthAbility?.Trim();b.UpdatedAt=DateTime.UtcNow;
+  b.IsPublic=input.IsPublic;b.Title=input.Title.Trim();b.Description=input.Description?.Trim();b.FormasCount=input.FormasCount;b.HasReactor=input.HasReactor;b.HelminthAbility=b.IsWeapon?null:input.HelminthAbility?.Trim();b.UpdatedAt=DateTime.UtcNow;
   if(await Save())TempData["Success"]="Параметры билда сохранены.";return RedirectToAction(nameof(Details),new{id});
  }
  private async Task<bool> Save()
@@ -123,7 +129,7 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
  }
  [HttpPost,Authorize]public async Task<IActionResult> Delete(int id)
  {
-  var b=await db.Builds.FindAsync(id);if(b==null)return NotFound();if(!Owns(b))return Forbid();db.Builds.Remove(b);await Save();TempData["Success"]="Билд удалён.";return RedirectToAction(nameof(Index),new{mine=true});
+  var b=await VisibleBuilds.FirstOrDefaultAsync(build => build.Id == id);if(b==null)return NotFound();if(!Owns(b))return Forbid();db.Builds.Remove(b);await Save();TempData["Success"]="Билд удалён.";return RedirectToAction(nameof(Index),new{mine=true});
  }
  [HttpPost,Authorize]public async Task<IActionResult> Duplicate(int id)
  {
@@ -133,7 +139,7 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
  }
  [HttpPost,Authorize]public async Task<IActionResult> AddComment(int buildId,string? text)
  {
-  if(!await db.Builds.AnyAsync(x=>x.Id==buildId))return NotFound();
+  if(!await VisibleBuilds.AnyAsync(x=>x.Id==buildId))return NotFound();
   text=text?.Trim();if(string.IsNullOrEmpty(text)||text.Length>2000)return EditorError(buildId,"Комментарий должен содержать от 1 до 2000 символов.");
   db.BuildComments.Add(new(){BuildId=buildId,AuthorName=User.Identity?.Name??"Tenno",Text=text,CreatedAt=DateTime.UtcNow});await db.SaveChangesAsync();return RedirectToAction(nameof(Details),new{id=buildId});
  }

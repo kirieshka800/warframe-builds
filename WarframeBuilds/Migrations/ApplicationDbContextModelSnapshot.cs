@@ -50,6 +50,9 @@ namespace WebApplication1.Migrations
                     b.Property<int>("FormasCount")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("HasReactor")
                         .HasColumnType("boolean");
 

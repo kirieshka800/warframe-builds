@@ -11,8 +11,8 @@ public class HomeController(ApplicationDbContext db,WarframeApiService api,IConf
  private static readonly SemaphoreSlim SyncLock=new(1,1);
  public async Task<IActionResult> Index()
  {
-  ViewBag.FrameCount=await db.Warframes.CountAsync();ViewBag.WeaponCount=await db.Weapons.CountAsync();ViewBag.ModCount=await db.Mods.CountAsync();ViewBag.BuildCount=await db.Builds.CountAsync();
-  ViewBag.RecentBuilds=await db.Builds.Include(x=>x.Warframe).Include(x=>x.Weapon).OrderByDescending(x=>x.UpdatedAt).ThenByDescending(x=>x.Id).Take(6).AsNoTracking().ToListAsync();
+  ViewBag.FrameCount=await db.Warframes.CountAsync();ViewBag.WeaponCount=await db.Weapons.CountAsync();ViewBag.ModCount=await db.Mods.CountAsync();ViewBag.BuildCount=await db.Builds.CountAsync(build => build.IsPublic);
+  ViewBag.RecentBuilds=await db.Builds.Where(build => build.IsPublic).Include(x=>x.Warframe).Include(x=>x.Weapon).OrderByDescending(x=>x.UpdatedAt).ThenByDescending(x=>x.Id).Take(6).AsNoTracking().ToListAsync();
   return View(await db.Warframes.OrderBy(x=>x.Name).Take(8).AsNoTracking().ToListAsync());
  }
  [HttpPost,Authorize]public async Task<IActionResult> SyncData()

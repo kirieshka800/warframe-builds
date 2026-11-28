@@ -28,7 +28,7 @@ public sealed class BuildSlotFile
 public partial class BuildsController
 {
  private static readonly JsonSerializerOptions FileOptions=new(JsonSerializerDefaults.Web){WriteIndented=true,MaxDepth=16};
- [HttpGet] public async Task<IActionResult> Export(int id)
+ [HttpGet, ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)] public async Task<IActionResult> Export(int id)
  {
   var b=await FullBuilds.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);if(b==null)return NotFound();
   var file=new BuildFile{Arcanes=new[]{b.ArcaneOne,b.ArcaneTwo},Title=b.Title,Description=b.Description,TargetType=b.IsWeapon?"weapon":"warframe",TargetName=b.TargetName,HasReactor=b.HasReactor,FormasCount=b.FormasCount,HelminthAbility=b.HelminthAbility,Slots=b.BuildMods.OrderBy(x=>x.SlotIndex).Select(x=>new BuildSlotFile{SlotIndex=x.SlotIndex,ModName=x.Mod?.Name,Rank=x.CurrentRank,Polarity=x.SlotPolarity}).ToList()};

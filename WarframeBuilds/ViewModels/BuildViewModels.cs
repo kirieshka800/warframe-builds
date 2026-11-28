@@ -9,6 +9,7 @@ public class CreateBuildInput
     public int? WeaponId { get; set; }
     [StringLength(12000)] public string? Description { get; set; }
     [Range(0, 100)] public int FormasCount { get; set; }
+    public bool IsPublic { get; set; }
     public bool HasReactor { get; set; } = true;
     [StringLength(120)] public string? HelminthAbility { get; set; }
 }

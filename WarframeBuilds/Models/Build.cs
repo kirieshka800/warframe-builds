@@ -11,6 +11,7 @@ public class Build
     public string AuthorName { get; set; } = "Tenno";
     [Range(0, 100)] public int FormasCount { get; set; }
     [StringLength(120)] public string? HelminthAbility { get; set; }
+    public bool IsPublic { get; set; }
     public bool HasReactor { get; set; } = true;
     public int? WarframeId { get; set; }
     public Warframe? Warframe { get; set; }
