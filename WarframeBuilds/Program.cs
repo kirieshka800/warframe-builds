@@ -8,7 +8,21 @@ var builder=WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(o=>o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
  .AddCookie(o=>{o.LoginPath=builder.Configuration.GetValue("Authentication:AllowLocalProfiles",true)?"/auth/profile":"/auth/login";o.AccessDeniedPath="/Home/AccessDenied";o.ExpireTimeSpan=TimeSpan.FromDays(90);o.SlidingExpiration=true;o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Lax;})
- .AddSteam(o=>{o.SignInScheme=CookieAuthenticationDefaults.AuthenticationScheme;});
+ .AddSteam(options =>
+ {
+  options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+  // Steam returns by top-level GET. Lax allows that callback on both HTTPS and the HTTP LAN test site.
+  options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+  options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+  options.Events.OnRemoteFailure = context =>
+  {
+   var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+   logger.LogWarning(context.Failure, "Steam sign-in failed.");
+   context.HandleResponse();
+   context.Response.Redirect("/auth/steam-unavailable");
+   return Task.CompletedTask;
+  };
+ });
 builder.Services.AddDbContext<ApplicationDbContext>(o=>o.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")??throw new InvalidOperationException("Укажите ConnectionStrings__DefaultConnection.")));
 builder.Services.AddHttpClient<WarframeApiService>(c=>c.Timeout=TimeSpan.FromMinutes(2));
 builder.Services.AddSingleton<AutoBuildProposalStore>();

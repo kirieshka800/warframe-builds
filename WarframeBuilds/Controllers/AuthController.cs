@@ -7,6 +7,14 @@ namespace WarframeBuilds.Controllers;
 public class AuthController(IConfiguration config) : Controller
 {
  [HttpGet("auth/login")] public IActionResult Login(string? returnUrl=null)=>Challenge(new AuthenticationProperties{RedirectUri=Url.IsLocalUrl(returnUrl)?returnUrl:"/Builds?mine=true"},"Steam");
+ [HttpGet("auth/steam-unavailable")]
+ public IActionResult SteamUnavailable()
+ {
+  TempData["Error"] = "Вход через Steam не завершён. Начните вход заново с того же адреса сайта.";
+  return config.GetValue("Authentication:AllowLocalProfiles", true)
+   ? RedirectToAction(nameof(Profile))
+   : RedirectToAction("Index", "Home");
+ }
  [HttpGet("auth/profile")] public IActionResult Profile(){if(!config.GetValue("Authentication:AllowLocalProfiles",true))return NotFound();return View();}
  [HttpPost("auth/local")]public async Task<IActionResult> Local(string? displayName)
  {
