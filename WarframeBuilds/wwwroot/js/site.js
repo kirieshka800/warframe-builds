@@ -31,7 +31,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
 
     function install(slot, card) {
         const id = card?.dataset.catalogMod;
-        if (!id || catalog.closest('[data-draft-url]').dataset.busy === 'true') return;
+        if (card?.hidden || !id || catalog.closest('[data-draft-url]').dataset.busy === 'true') return;
         if (!allowed.get(slot).has(id)) {
             status.textContent = 'Этот мод не подходит для выбранного слота.';
             return;
@@ -53,7 +53,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
 
     catalog.querySelector('[data-catalog-search]').addEventListener('input', event => {
         const query = event.target.value.trim().toLocaleLowerCase();
-        cards.forEach(card => { card.hidden = !card.textContent.toLocaleLowerCase().includes(query); });
+        cards.forEach(card => { card.hidden = card.dataset.installed === 'true' || !card.textContent.toLocaleLowerCase().includes(query); });
         status.textContent = cards.some(card => !card.hidden) ? initialMessage : 'Подходящих модов нет.';
     });
 
@@ -192,7 +192,25 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         slot.querySelector('[data-slot-polarity]').textContent = value.polarity;
     }
 
+    function refreshCatalog() {
+        const families = new Set(Array.from(draft.values(), slot => cards.get(slot.modId)?.dataset.modFamily));
+        const catalogSearch = board.querySelector('[data-catalog-search]');
+        cards.forEach(card => {
+            card.dataset.installed = String(families.has(card.dataset.modFamily));
+            if (card.dataset.installed === 'true' && card.getAttribute('aria-pressed') === 'true') card.click();
+        });
+        catalogSearch.dispatchEvent(new Event('input'));
+    }
+
     function renderStats(stats) {
+        refreshCatalog();
+        const warnings = board.querySelector('[data-stat-warnings]');
+        warnings.hidden = !stats.warnings.length;
+        warnings.querySelector('ul').replaceChildren(...stats.warnings.map(text => {
+            const item = document.createElement('li');
+            item.textContent = text;
+            return item;
+        }));
         overloaded = stats.usedCapacity > stats.capacity;
         const capacity = board.querySelector('[data-draft-capacity] strong');
         capacity.textContent = stats.usedCapacity + ' / ' + stats.capacity;
@@ -227,8 +245,8 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         return response.json();
     }
 
-    const send = (configuration, saving) => request(board.dataset.draftUrl, {
-        slots: Array.from(configuration.values()), save: saving, formasCount, arcanes
+    const send = (configuration, saving, selectedArcanes = arcanes) => request(board.dataset.draftUrl, {
+        slots: Array.from(configuration.values()), save: saving, formasCount, arcanes: selectedArcanes
     });
 
     function renderConfiguration(configuration, stats) {
@@ -284,20 +302,33 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         }));
     });
 
-    arcaneFields.forEach(field => field.addEventListener('change', () => {
+    arcaneFields.forEach(field => field.addEventListener('change', async () => {
         const next = readArcanes();
         if (next[0] && next[0] === next[1]) {
             arcaneFields.forEach((input, index) => { input.value = arcanes[index] ?? ''; });
             message.textContent = 'Один аркан нельзя поставить в оба слота.';
             return;
         }
+        const previous = arcanes;
         arcanes = next;
-        changed = true;
-        message.textContent = 'Арканы изменены в черновике.';
+        busy = true;
         updateControls();
+        try {
+            renderStats(await send(draft, false));
+            changed = true;
+            message.textContent = 'Мистификаторы изменены в черновике.';
+        } catch (error) {
+            arcanes = previous;
+            arcaneFields.forEach((input, index) => { input.value = arcanes[index] ?? ''; });
+            message.textContent = error.message;
+        } finally {
+            busy = false;
+            updateControls();
+        }
     }));
 
     savedDraft = new Map(draft);
+    refreshCatalog();
 
     plan.addEventListener('submit', async event => {
         event.preventDefault();
@@ -308,7 +339,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         try {
             const fields = new FormData(plan);
             const result = await request(board.dataset.planUrl, {
-                goal: fields.get('goal'), maxFormas: Number(fields.get('maxFormas'))
+                goal: fields.get('goal'), maxFormas: Number(fields.get('maxFormas')), arcanes
             });
             renderConfiguration(new Map(result.slots.map(slot => [slot.index, slot])), result.stats);
             formasCount = result.formasCount;
@@ -335,7 +366,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         busy = true;
         updateControls();
         try {
-            renderConfiguration(savedDraft, await send(savedDraft, false));
+            renderConfiguration(savedDraft, await send(savedDraft, false, savedArcanes));
             arcanes = savedArcanes;
             arcaneFields.forEach((field, index) => { field.value = arcanes[index] ?? ''; });
             formasCount = null;

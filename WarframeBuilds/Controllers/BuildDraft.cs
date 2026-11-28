@@ -11,7 +11,7 @@ public partial class BuildsController
     public sealed record DraftSlot(int Index, int ModId, int Rank, string Polarity);
     public sealed record DraftRequest(DateTime Version, List<DraftSlot> Slots, bool Save, int? FormasCount, string?[]? Arcanes);
 
-    public sealed record EditorPlanRequest(DateTime Version, string Goal, int MaxFormas);
+    public sealed record EditorPlanRequest(DateTime Version, string Goal, int MaxFormas, string?[]? Arcanes);
 
     [HttpPost, Authorize]
     public async Task<IActionResult> EditorPlan(int id, [FromBody] EditorPlanRequest? input)
@@ -29,6 +29,12 @@ public partial class BuildsController
         var plan = AutoBuildPlanner.Plan(build, catalog, input.Goal, input.MaxFormas);
         if (!plan.Build.BuildMods.Any(slot => slot.ModId.HasValue))
             return BadRequest("В каталоге мало данных для подбора. Проверьте доступные моды.");
+
+        var arcanes = input.Arcanes ?? new[] { build.ArcaneOne, build.ArcaneTwo };
+        if (arcanes.Length != 2 || !ArcaneCatalog.Valid(build, arcanes[0], arcanes[1]))
+            return BadRequest("Проверьте совместимость и повторы мистификаторов.");
+        plan.Build.ArcaneOne = arcanes[0];
+        plan.Build.ArcaneTwo = arcanes[1];
 
         var slots = ModCompatibility.ValidSlots(build).Select(index =>
         {
@@ -84,7 +90,9 @@ public partial class BuildsController
         {
             WarframeId = build.WarframeId, Warframe = build.Warframe,
             WeaponId = build.WeaponId, Weapon = build.Weapon,
-            HasReactor = build.HasReactor, BuildMods = configuration
+            HasReactor = build.HasReactor, BuildMods = configuration,
+            ArcaneOne = input.Arcanes == null ? build.ArcaneOne : input.Arcanes[0],
+            ArcaneTwo = input.Arcanes == null ? build.ArcaneTwo : input.Arcanes[1]
         };
         var stats = BuildCalculator.Calculate(draft);
         if (!input.Save) return Json(stats);

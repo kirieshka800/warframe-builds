@@ -62,12 +62,32 @@ public static class BuildCalculator
                 if (!any) result.Warnings.Add($"{mod.Name}: эффект «{stat}» не рассчитывается.");
             }
         }
+        // Preview the supported rank-five effects at maximum stacks.
+        var arcaneHealth = 0;
+        var arcaneArmor = 0;
+        foreach (var arcane in new[] { build.ArcaneOne, build.ArcaneTwo }.OfType<string>().Distinct())
+        {
+            void Add(string key, double value) => bonuses[key] = bonuses.GetValueOrDefault(key) + value;
+            switch (arcane)
+            {
+                case "Arcane Blessing": arcaneHealth += 1200; break;
+                case "Arcane Guardian": arcaneArmor += 900; break;
+                case "Molt Augmented": Add("strength", .60); break;
+                case "Molt Efficiency": Add("duration", .36); break;
+                case "Primary Merciless":
+                case "Secondary Merciless": Add("damage", 3.60); Add("reload", .30); break;
+                default:
+                    result.Warnings.Add($"Эффект мистификатора «{arcane}» не моделируется.");
+                    continue;
+            }
+            result.Warnings.Add($"«{arcane}»: показан эффект 5-го ранга при выполненном условии и максимальных стаках.");
+        }
         double Scale(string key) => Math.Max(0, 1 + bonuses.GetValueOrDefault(key));
         if (build.Warframe is { } frame)
         {
             result.Warnings.Add("Параметры рассчитаны от базовых значений каталога; рост характеристик по рангу и пассивные способности не моделируются.");
-            result.Health = frame.BaseHealth * Scale("health"); result.Shields = frame.BaseShield * Scale("shields");
-            result.Armor = frame.BaseArmor * Scale("armor"); result.Energy = frame.BaseEnergy * Scale("energy");
+            result.Health = frame.BaseHealth * Scale("health") + arcaneHealth; result.Shields = frame.BaseShield * Scale("shields");
+            result.Armor = frame.BaseArmor * Scale("armor") + arcaneArmor; result.Energy = frame.BaseEnergy * Scale("energy");
             result.AbilityStrength = 100 * Scale("strength"); result.AbilityDuration = 100 * Scale("duration");
             result.AbilityRange = 100 * Scale("range"); result.AbilityEfficiency = Math.Clamp(100 * Scale("efficiency"), 0, 175);
         }
@@ -79,7 +99,7 @@ public static class BuildCalculator
             result.Multishot = Scale("multishot"); result.MagazineSize = Math.Floor(weapon.MagazineSize * Scale("magazine"));
             result.ReloadTime = weapon.ReloadTime / Math.Max(.01, Scale("reload"));
             if (weapon.BaseDamage <= 0) result.Warnings.Add("Для оружия отсутствуют базовые данные урона.");
-            result.Warnings.Add("Урон указан за попадание до сопротивлений. Условные эффекты, наборы, реакции статуса и отдельные режимы огня не учитываются.");
+            result.Warnings.Add("Урон указан за попадание до сопротивлений. Часть условных эффектов, наборы, реакции статуса и отдельные режимы огня не учитываются.");
         }
         if (result.UsedCapacity > result.Capacity) result.Warnings.Add("Превышена вместимость модов.");
         result.Warnings = result.Warnings.Distinct().ToList();
