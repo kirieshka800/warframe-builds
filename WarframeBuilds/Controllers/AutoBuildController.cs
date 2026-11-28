@@ -11,7 +11,7 @@ using WarframeBuilds.Services;
 using WarframeBuilds.ViewModels;
 namespace WarframeBuilds.Controllers;
 [Authorize]
-public sealed class AutoBuildController(ApplicationDbContext db,AutoBuildProposalStore store):Controller
+public sealed class AutoBuildController(ApplicationDbContext db,AutoBuildProposalStore store,BuildQuota quota):Controller
 {
  private string Owner=>User.FindFirstValue(ClaimTypes.NameIdentifier)!;
  private async Task<AutoBuildFormViewModel> Form(AutoBuildInput input)=>new(){Input=input,Warframes=await db.Warframes.AsNoTracking().OrderBy(x=>x.Name).ToListAsync(),Weapons=await db.Weapons.AsNoTracking().OrderBy(x=>x.Name).ToListAsync()};
@@ -68,7 +68,9 @@ public sealed class AutoBuildController(ApplicationDbContext db,AutoBuildProposa
    var stats=BuildCalculator.Calculate(current);
    if(Fingerprint(current)!=p.Fingerprint||stats.UsedCapacity>stats.Capacity)return Changed();
    var build=new Build{Title=proposed.Title,Description=proposed.Description,WarframeId=proposed.WarframeId,WeaponId=proposed.WeaponId,HasReactor=proposed.HasReactor,FormasCount=proposed.FormasCount,UserId=Owner,AuthorName=User.Identity?.Name??"Tenno",BuildMods=current.BuildMods.Select(x=>new BuildMod{SlotIndex=x.SlotIndex,ModId=x.ModId,CurrentRank=x.CurrentRank,SlotPolarity=x.SlotPolarity}).ToList()};
-   db.Builds.Add(build);await db.SaveChangesAsync(HttpContext.RequestAborted);await tx.CommitAsync(HttpContext.RequestAborted);p.SavedBuildId=build.Id;
+   var quotaError=await quota.SaveNew(build,HttpContext.RequestAborted);
+   if(quotaError!=null){TempData["Error"]=quotaError;return RedirectToAction(nameof(Proposal),new{token});}
+   await tx.CommitAsync(HttpContext.RequestAborted);p.SavedBuildId=build.Id;
    TempData["Success"]="Предложенная сборка сохранена. Теперь её можно редактировать вручную.";return RedirectToAction("Details","Builds",new{id=build.Id});
   }
   finally{p.Gate.Release();}

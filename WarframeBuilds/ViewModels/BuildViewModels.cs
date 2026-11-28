@@ -25,6 +25,7 @@ public class BuildEditorViewModel
     public BuildStatistics Stats { get; set; } = null!;
     public List<Mod> Mods { get; set; } = new();
     public bool IsOwner { get; set; }
+    public int? SimilarBuildId { get; set; }
     public bool CanDelete { get; set; }
     public List<BuildComment> Comments { get; set; } = new();
 }
@@ -37,6 +38,7 @@ public class BuildCatalogViewModel
     public List<Weapon> Weapons { get; set; } = new();
     public string? Search { get; set; }
     public string? Kind { get; set; }
+    public bool CanResetDailyLimits { get; set; }
     public bool Mine { get; set; }
     public int Total { get; set; }
     public int Page { get; set; } = 1;

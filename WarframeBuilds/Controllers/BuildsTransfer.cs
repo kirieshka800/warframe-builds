@@ -68,6 +68,7 @@ public partial class BuildsController
    b.BuildMods.Add(new(){SlotIndex=s.SlotIndex,Mod=mod,ModId=mod?.Id,CurrentRank=s.Rank,SlotPolarity=s.Polarity});
   }
   var stats=BuildCalculator.Calculate(b);if(stats.UsedCapacity>stats.Capacity)return Fail($"Билд превышает вместимость: {stats.UsedCapacity} / {stats.Capacity}.");
-  db.Builds.Add(b);await db.SaveChangesAsync();TempData["Success"]="Билд импортирован. Копия принадлежит вашему профилю.";return RedirectToAction(nameof(Details),new{id=b.Id});
+  if (!await SaveNewBuild(b)) return RedirectToAction(nameof(Index), new { mine = true });
+  TempData["Success"]="Билд импортирован. Копия принадлежит вашему профилю.";return RedirectToAction(nameof(Details),new{id=b.Id});
  }
 }

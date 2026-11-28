@@ -26,6 +26,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddDbContext<ApplicationDbContext>(o=>o.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")??throw new InvalidOperationException("Укажите ConnectionStrings__DefaultConnection.")));
 builder.Services.AddHttpClient<WarframeApiService>(c=>c.Timeout=TimeSpan.FromMinutes(2));
 builder.Services.AddSingleton<AutoBuildProposalStore>();
+builder.Services.AddScoped<BuildQuota>();
 builder.Services.AddAntiforgery(o=>o.HeaderName="X-CSRF-TOKEN");
 builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration["DataProtection:Path"]??Path.Combine(builder.Environment.ContentRootPath,"App_Data","Keys")));
 var app=builder.Build();

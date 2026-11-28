@@ -7,17 +7,33 @@ using WarframeBuilds.Models;
 using WarframeBuilds.Services;
 using WarframeBuilds.ViewModels;
 namespace WarframeBuilds.Controllers;
-public partial class BuildsController(ApplicationDbContext db, IConfiguration configuration) : Controller
+public partial class BuildsController(ApplicationDbContext db, IConfiguration configuration, BuildQuota quota) : Controller
 {
  private string OwnerId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
  private bool Owns(Build b) => OwnerId.Length>0 && b.UserId==OwnerId;
- private bool CanDelete(Build build)
+ private bool IsModerator =>
+  User.Identity?.IsAuthenticated == true && OwnerId.Length > 0 &&
+  string.Equals(OwnerId, configuration["Moderation:BuildDeletionUserId"], StringComparison.Ordinal);
+
+ private bool CanDelete(Build build) => Owns(build) || (build.IsPublic && IsModerator);
+
+ [HttpPost, Authorize]
+ public async Task<IActionResult> ResetDailyLimits()
  {
-  if (Owns(build)) return true;
-  var moderatorId = configuration["Moderation:BuildDeletionUserId"];
-  return build.IsPublic && User.Identity?.IsAuthenticated == true &&
-   !string.IsNullOrWhiteSpace(moderatorId) && string.Equals(OwnerId, moderatorId, StringComparison.Ordinal);
+  if (!IsModerator) return Forbid();
+  await quota.ResetDaily(HttpContext.RequestAborted);
+  TempData["Success"] = "Дневные лимиты сброшены для всех профилей.";
+  return RedirectToAction(nameof(Index));
  }
+
+ private async Task<bool> SaveNewBuild(Build build)
+ {
+  var error = await quota.SaveNew(build, HttpContext.RequestAborted);
+  if (error == null) return true;
+  TempData["Error"] = error;
+  return false;
+ }
+
  private IQueryable<Build> VisibleBuilds =>
   db.Builds.Where(build => build.IsPublic || (OwnerId != "" && build.UserId == OwnerId));
 
@@ -37,7 +53,8 @@ public partial class BuildsController(ApplicationDbContext db, IConfiguration co
   await ValidateTarget(input);
   if(!ModelState.IsValid)return View(await Form(input));
   var b=new Build{IsPublic=input.IsPublic,Title=input.Title.Trim(),Description=input.Description?.Trim(),WarframeId=input.TargetType=="warframe"?input.WarframeId:null,WeaponId=input.TargetType=="weapon"?input.WeaponId:null,HasReactor=input.HasReactor,FormasCount=input.FormasCount,HelminthAbility=input.TargetType=="warframe"?input.HelminthAbility?.Trim():null,UserId=OwnerId,AuthorName=User.Identity?.Name??"Tenno"};
-  db.Builds.Add(b);await db.SaveChangesAsync();TempData["Success"]="Билд создан. Установите моды в слоты — затем сохраните сборку.";return RedirectToAction(nameof(Details),new{id=b.Id});
+  if (!await SaveNewBuild(b)) return View(await Form(input));
+  TempData["Success"]="Билд создан. Установите моды в слоты — затем сохраните сборку.";return RedirectToAction(nameof(Details),new{id=b.Id});
  }
  [HttpGet] public async Task<IActionResult> Index(string? search,string? kind,bool mine=false,int page=1,string? sort=null,int? targetId=null)
  {
@@ -65,14 +82,35 @@ public partial class BuildsController(ApplicationDbContext db, IConfiguration co
   return View(new BuildCatalogViewModel
   {
    Builds=await ordered.ThenByDescending(b=>b.Id).Skip((page-1)*12).Take(12).ToListAsync(),
-   Search=search,Kind=kind,Mine=mine,Page=page,Total=total,Sort=sort,TargetId=targetId
+   CanResetDailyLimits=IsModerator,Search=search,Kind=kind,Mine=mine,Page=page,Total=total,Sort=sort,TargetId=targetId
   });
  }
  [HttpGet, ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)] public async Task<IActionResult> Details(int id)
  {
   var b=await FullBuilds.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);if(b==null)return NotFound();
-  return View(new BuildEditorViewModel{Build=b,Stats=BuildCalculator.Calculate(b),IsOwner=Owns(b),CanDelete=CanDelete(b),Mods=await db.Mods.AsNoTracking().OrderBy(x=>x.Name).ToListAsync(),Comments=await db.BuildComments.AsNoTracking().Where(x=>x.BuildId==id).OrderByDescending(x=>x.CreatedAt).Take(100).ToListAsync()});
+  int? similarBuildId = null;
+  if (Owns(b) && b.BuildMods.Any(slot => slot.ModId.HasValue))
+  {
+   var candidates = await FullBuilds.AsNoTracking()
+    .Where(other => other.UserId == OwnerId && other.Id != b.Id &&
+     other.WarframeId == b.WarframeId && other.WeaponId == b.WeaponId && other.HasReactor == b.HasReactor)
+    .OrderBy(other => other.Id).ToListAsync();
+   similarBuildId = candidates.FirstOrDefault(other => SameConfiguration(b, other))?.Id;
+  }
+  return View(new BuildEditorViewModel{Build=b,SimilarBuildId=similarBuildId,Stats=BuildCalculator.Calculate(b),IsOwner=Owns(b),CanDelete=CanDelete(b),Mods=await db.Mods.AsNoTracking().OrderBy(x=>x.Name).ToListAsync(),Comments=await db.BuildComments.AsNoTracking().Where(x=>x.BuildId==id).OrderByDescending(x=>x.CreatedAt).Take(100).ToListAsync()});
  }
+ private static bool SameConfiguration(Build left, Build right)
+ {
+  static IEnumerable<(int, int?, int, string)> Slots(Build build) =>
+   build.BuildMods.Where(slot => slot.ModId.HasValue || slot.SlotPolarity != "None")
+    .OrderBy(slot => slot.SlotIndex)
+    .Select(slot => (slot.SlotIndex, slot.ModId, slot.CurrentRank, slot.SlotPolarity));
+
+  return left.HelminthAbility == right.HelminthAbility &&
+   left.ArcaneOne == right.ArcaneOne && left.ArcaneTwo == right.ArcaneTwo &&
+   Slots(left).SequenceEqual(Slots(right));
+ }
+
  [HttpGet] public async Task<IActionResult> ViewBuild(int id) =>
   await VisibleBuilds.AnyAsync(build => build.Id == id)
    ? RedirectToAction(nameof(Details), new { id })
@@ -149,7 +187,8 @@ public partial class BuildsController(ApplicationDbContext db, IConfiguration co
  {
   var source=await FullBuilds.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);if(source==null)return NotFound();
   var copy=new Build{ArcaneOne=source.ArcaneOne,ArcaneTwo=source.ArcaneTwo,Title=(source.Title.Length>110?source.Title[..110]:source.Title)+" — копия",Description=source.Description,WarframeId=source.WarframeId,WeaponId=source.WeaponId,HasReactor=source.HasReactor,FormasCount=source.FormasCount,HelminthAbility=source.HelminthAbility,UserId=OwnerId,AuthorName=User.Identity?.Name??"Tenno",BuildMods=source.BuildMods.Select(x=>new BuildMod{SlotIndex=x.SlotIndex,ModId=x.ModId,CurrentRank=x.CurrentRank,SlotPolarity=x.SlotPolarity}).ToList()};
-  db.Builds.Add(copy);await db.SaveChangesAsync();TempData["Success"]="Копия сохранена в ваших билдах.";return RedirectToAction(nameof(Details),new{id=copy.Id});
+  if (!await SaveNewBuild(copy)) return RedirectToAction(nameof(Details), new { id });
+  TempData["Success"]="Копия сохранена в ваших билдах.";return RedirectToAction(nameof(Details),new{id=copy.Id});
  }
  [HttpPost,Authorize]public async Task<IActionResult> AddComment(int buildId,string? text)
  {
