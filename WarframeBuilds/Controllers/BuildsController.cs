@@ -128,7 +128,7 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
  [HttpPost,Authorize]public async Task<IActionResult> Duplicate(int id)
  {
   var source=await FullBuilds.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);if(source==null)return NotFound();
-  var copy=new Build{Title=(source.Title.Length>110?source.Title[..110]:source.Title)+" — копия",Description=source.Description,WarframeId=source.WarframeId,WeaponId=source.WeaponId,HasReactor=source.HasReactor,FormasCount=source.FormasCount,HelminthAbility=source.HelminthAbility,UserId=OwnerId,AuthorName=User.Identity?.Name??"Tenno",BuildMods=source.BuildMods.Select(x=>new BuildMod{SlotIndex=x.SlotIndex,ModId=x.ModId,CurrentRank=x.CurrentRank,SlotPolarity=x.SlotPolarity}).ToList()};
+  var copy=new Build{ArcaneOne=source.ArcaneOne,ArcaneTwo=source.ArcaneTwo,Title=(source.Title.Length>110?source.Title[..110]:source.Title)+" — копия",Description=source.Description,WarframeId=source.WarframeId,WeaponId=source.WeaponId,HasReactor=source.HasReactor,FormasCount=source.FormasCount,HelminthAbility=source.HelminthAbility,UserId=OwnerId,AuthorName=User.Identity?.Name??"Tenno",BuildMods=source.BuildMods.Select(x=>new BuildMod{SlotIndex=x.SlotIndex,ModId=x.ModId,CurrentRank=x.CurrentRank,SlotPolarity=x.SlotPolarity}).ToList()};
   db.Builds.Add(copy);await db.SaveChangesAsync();TempData["Success"]="Копия сохранена в ваших билдах.";return RedirectToAction(nameof(Details),new{id=copy.Id});
  }
  [HttpPost,Authorize]public async Task<IActionResult> AddComment(int buildId,string? text)

@@ -30,6 +30,12 @@ namespace WebApplication1.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ArcaneOne")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ArcaneTwo")
+                        .HasColumnType("text");
+
                     b.Property<string>("AuthorName")
                         .IsRequired()
                         .HasColumnType("text");

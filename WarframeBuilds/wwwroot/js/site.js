@@ -57,14 +57,27 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         status.textContent = cards.some(card => !card.hidden) ? initialMessage : 'Подходящих модов нет.';
     });
 
+    catalog.querySelector('[data-catalog-sort]').addEventListener('change', event => {
+        const sort = event.target.value;
+        const list = catalog.querySelector('.side-catalog-list');
+        cards.sort((left, right) => {
+            const a = left.dataset;
+            const b = right.dataset;
+            const comparison = sort === 'drain' ? Number(a.modDrain) - Number(b.modDrain)
+                : sort === 'rank' ? Number(b.modRank) - Number(a.modRank)
+                : sort === 'polarity' ? a.modPolarity.localeCompare(b.modPolarity) : 0;
+            return comparison || a.modName.localeCompare(b.modName);
+        });
+        list.append(...cards);
+    });
+
     cards.forEach(card => {
         card.addEventListener('click', () => {
             selected = selected === card ? null : card;
             cards.forEach(item => item.setAttribute('aria-pressed', String(item === selected)));
-            slots.forEach(slot => { slot.querySelector('[data-place-mod]').hidden = !selected; });
             highlight(selected);
             status.textContent = selected
-                ? 'Выберите «Поставить сюда» в подходящем слоте.'
+                ? 'Нажмите на подсвеченный слот.'
                 : initialMessage;
         });
         card.addEventListener('dragstart', event => {
@@ -80,7 +93,13 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
     });
 
     slots.forEach(slot => {
-        slot.querySelector('[data-place-mod]').addEventListener('click', () => install(slot, selected));
+        const surface = slot.querySelector('[data-slot-content]');
+        surface.addEventListener('click', () => install(slot, selected));
+        surface.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            install(slot, selected);
+        });
         slot.addEventListener('dragover', event => {
             if (!dragging || !allowed.get(slot).has(dragging.dataset.catalogMod)) return;
             event.preventDefault();
@@ -109,6 +128,10 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
     const plan = board.querySelector('[data-editor-plan]');
     const notes = board.querySelector('[data-plan-notes]');
     const formasLabel = document.querySelector('[data-build-formas]');
+    const arcaneFields = Array.from(board.querySelectorAll('[data-build-arcane]'));
+    const readArcanes = () => [arcaneFields[0]?.value || null, arcaneFields[1]?.value || null];
+    let arcanes = readArcanes();
+    let savedArcanes = arcanes;
     let savedDraft;
     let formasCount = null;
     let overloaded = false;
@@ -141,6 +164,8 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         save.disabled = busy || !changed || overloaded;
         discard.disabled = busy || !changed;
         plan.querySelector('button').disabled = busy;
+        board.querySelectorAll('.slot-controls select, [data-remove-mod], [data-build-arcane]')
+            .forEach(control => { control.disabled = busy; });
     }
 
     function renderSlot(slot, value) {
@@ -163,6 +188,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
             content.append(rank);
         }
         slot.classList.toggle('equipped', Boolean(card));
+        slot.querySelector('[data-remove-mod]').hidden = !card;
         slot.querySelector('[data-slot-polarity]').textContent = value.polarity;
     }
 
@@ -202,7 +228,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
     }
 
     const send = (configuration, saving) => request(board.dataset.draftUrl, {
-        slots: Array.from(configuration.values()), save: saving, formasCount
+        slots: Array.from(configuration.values()), save: saving, formasCount, arcanes
     });
 
     function renderConfiguration(configuration, stats) {
@@ -216,12 +242,15 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
     }
 
     slots.forEach(slot => {
-        const editor = slot.querySelector('details');
-        editor.addEventListener('toggle', () => {
-            if (!editor.open) return;
-            slots.forEach(other => {
-                if (other !== slot) other.querySelector('details').open = false;
-            });
+        const rank = slot.querySelector('[data-rank]');
+        const polarity = slot.querySelector('[name=polarity]');
+        const select = slot.querySelector('[data-mod-select]');
+        rank.addEventListener('change', () => rank.form.requestSubmit());
+        polarity.addEventListener('change', () => polarity.form.requestSubmit());
+        slot.querySelector('[data-remove-mod]').addEventListener('click', () => {
+            select.value = '0';
+            select.dispatchEvent(new Event('change'));
+            select.form.requestSubmit();
         });
         const start = read(slot);
         draft.set(start.index, start);
@@ -254,6 +283,19 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
             }
         }));
     });
+
+    arcaneFields.forEach(field => field.addEventListener('change', () => {
+        const next = readArcanes();
+        if (next[0] && next[0] === next[1]) {
+            arcaneFields.forEach((input, index) => { input.value = arcanes[index] ?? ''; });
+            message.textContent = 'Один аркан нельзя поставить в оба слота.';
+            return;
+        }
+        arcanes = next;
+        changed = true;
+        message.textContent = 'Арканы изменены в черновике.';
+        updateControls();
+    }));
 
     savedDraft = new Map(draft);
 
@@ -294,6 +336,8 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         updateControls();
         try {
             renderConfiguration(savedDraft, await send(savedDraft, false));
+            arcanes = savedArcanes;
+            arcaneFields.forEach((field, index) => { field.value = arcanes[index] ?? ''; });
             formasCount = null;
             if (formasLabel) formasLabel.textContent = savedFormas;
             notes.hidden = true;
@@ -315,6 +359,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
             const result = await send(draft, true);
             version = result.version;
             savedDraft = new Map(draft);
+            savedArcanes = arcanes;
             savedFormas = formasLabel?.textContent;
             formasCount = null;
             renderStats(result.stats);

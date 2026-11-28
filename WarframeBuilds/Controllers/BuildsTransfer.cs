@@ -15,6 +15,7 @@ public sealed class BuildFile
  public bool HasReactor {get;set;}=true;
  public int FormasCount {get;set;}
  public string? HelminthAbility {get;set;}
+ public string?[]? Arcanes {get;set;}
  public List<BuildSlotFile>? Slots {get;set;}=new();
 }
 public sealed class BuildSlotFile
@@ -30,7 +31,7 @@ public partial class BuildsController
  [HttpGet] public async Task<IActionResult> Export(int id)
  {
   var b=await FullBuilds.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);if(b==null)return NotFound();
-  var file=new BuildFile{Title=b.Title,Description=b.Description,TargetType=b.IsWeapon?"weapon":"warframe",TargetName=b.TargetName,HasReactor=b.HasReactor,FormasCount=b.FormasCount,HelminthAbility=b.HelminthAbility,Slots=b.BuildMods.OrderBy(x=>x.SlotIndex).Select(x=>new BuildSlotFile{SlotIndex=x.SlotIndex,ModName=x.Mod?.Name,Rank=x.CurrentRank,Polarity=x.SlotPolarity}).ToList()};
+  var file=new BuildFile{Arcanes=new[]{b.ArcaneOne,b.ArcaneTwo},Title=b.Title,Description=b.Description,TargetType=b.IsWeapon?"weapon":"warframe",TargetName=b.TargetName,HasReactor=b.HasReactor,FormasCount=b.FormasCount,HelminthAbility=b.HelminthAbility,Slots=b.BuildMods.OrderBy(x=>x.SlotIndex).Select(x=>new BuildSlotFile{SlotIndex=x.SlotIndex,ModName=x.Mod?.Name,Rank=x.CurrentRank,Polarity=x.SlotPolarity}).ToList()};
   return File(JsonSerializer.SerializeToUtf8Bytes(file,FileOptions),"application/json",$"warframe-build-{id}.json");
  }
  [HttpPost,Authorize,RequestSizeLimit(300000)]public async Task<IActionResult> Import(IFormFile? file)
@@ -46,6 +47,11 @@ public partial class BuildsController
   else if(data.TargetType=="weapon"){b.Weapon=await db.Weapons.FirstOrDefaultAsync(x=>x.Name==data.TargetName);b.WeaponId=b.Weapon?.Id;b.HelminthAbility=null;}
   else return Fail("Неизвестный тип снаряжения.");
   if(b.Warframe==null && b.Weapon==null)return Fail("Снаряжение не найдено в каталоге. Обновите базу данных перед импортом.");
+  if(data.Arcanes != null)
+  {
+   if(data.Arcanes.Length!=2 || !ArcaneCatalog.Valid(b,data.Arcanes[0],data.Arcanes[1]))return Fail("Файл содержит недопустимые арканы.");
+   b.ArcaneOne=data.Arcanes[0];b.ArcaneTwo=data.Arcanes[1];
+  }
   var names=data.Slots.Where(x=>!string.IsNullOrEmpty(x.ModName)).Select(x=>x.ModName!).Distinct().ToArray();
   var mods=await db.Mods.Where(x=>names.Contains(x.Name)).ToListAsync();var used=new HashSet<int>();var families=new HashSet<string>();
   foreach(var s in data.Slots)

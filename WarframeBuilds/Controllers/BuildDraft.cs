@@ -9,7 +9,7 @@ namespace WarframeBuilds.Controllers;
 public partial class BuildsController
 {
     public sealed record DraftSlot(int Index, int ModId, int Rank, string Polarity);
-    public sealed record DraftRequest(DateTime Version, List<DraftSlot> Slots, bool Save, int? FormasCount);
+    public sealed record DraftRequest(DateTime Version, List<DraftSlot> Slots, bool Save, int? FormasCount, string?[]? Arcanes);
 
     public sealed record EditorPlanRequest(DateTime Version, string Goal, int MaxFormas);
 
@@ -49,6 +49,10 @@ public partial class BuildsController
             return Conflict("Билд изменился в другой вкладке. Обновите страницу.");
 
         if (input.FormasCount is < 0 or > 100) return BadRequest("Недопустимое количество форм.");
+        if (input.Arcanes != null && (input.Arcanes.Length != 2 ||
+            !ArcaneCatalog.Valid(build, input.Arcanes[0], input.Arcanes[1])))
+            return BadRequest("Проверьте совместимость и повторы арканов.");
+
         var validSlots = ModCompatibility.ValidSlots(build);
         if (input.Slots.Count != validSlots.Length ||
             !input.Slots.Select(slot => slot.Index).Order().SequenceEqual(validSlots.Order()))
@@ -103,6 +107,11 @@ public partial class BuildsController
         }
 
         if (input.FormasCount.HasValue) build.FormasCount = input.FormasCount.Value;
+        if (input.Arcanes != null)
+        {
+            build.ArcaneOne = input.Arcanes[0];
+            build.ArcaneTwo = input.Arcanes[1];
+        }
         var now = DateTime.UtcNow;
         build.UpdatedAt = now.AddTicks(-(now.Ticks % 10));
         try

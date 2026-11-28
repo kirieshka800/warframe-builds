@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 namespace WarframeBuilds.Models;
 public class Build
 {
+    public string? ArcaneOne { get; set; }
+    public string? ArcaneTwo { get; set; }
     public int Id { get; set; }
     [Required, StringLength(120)] public string Title { get; set; } = "";
     [StringLength(12000)] public string? Description { get; set; }

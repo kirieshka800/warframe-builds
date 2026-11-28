@@ -183,3 +183,27 @@
 @media (min-width: 1201px) {
     .build-workspace .slot-grid .slot:has(details[open]) { grid-column: span 2; }
 }
+
+.side-catalog { padding: 9px; }
+.side-catalog label { margin-bottom: 4px; }
+.side-catalog-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    max-height: 64vh;
+}
+.side-catalog-list button { padding: 5px; font-size: 11px; line-height: 1.25; }
+.side-catalog-list img { height: 44px; }
+.slot-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 5px;
+}
+.slot-controls form { flex: 1 1 70px; min-width: 0; margin: 0; }
+.slot-controls form.mod-picker { display: flex; align-items: end; gap: 3px; }
+.slot-controls label { margin: 0; font-size: 10px; flex: 1; min-width: 0; }
+.slot-controls select { width: 100%; min-width: 0; padding: 4px; margin: 0; font-size: 11px; }
+.slot-controls [hidden] { display: none; }
+.slot-remove { background: transparent; border: 1px solid var(--line); color: #ffabab; }
+.slot.accepts-mod [data-slot-content] { cursor: pointer; }
+.editor-arcanes { margin-top: 14px; }
