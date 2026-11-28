@@ -29,7 +29,7 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
   var b=new Build{Title=input.Title.Trim(),Description=input.Description?.Trim(),WarframeId=input.TargetType=="warframe"?input.WarframeId:null,WeaponId=input.TargetType=="weapon"?input.WeaponId:null,HasReactor=input.HasReactor,FormasCount=input.FormasCount,HelminthAbility=input.TargetType=="warframe"?input.HelminthAbility?.Trim():null,UserId=OwnerId,AuthorName=User.Identity?.Name??"Tenno"};
   db.Builds.Add(b);await db.SaveChangesAsync();TempData["Success"]="Билд создан. Установите моды в слоты — изменения сохраняются автоматически.";return RedirectToAction(nameof(Details),new{id=b.Id});
  }
- [HttpGet] public async Task<IActionResult> Index(string? search,string? kind,bool mine=false,int page=1)
+ [HttpGet] public async Task<IActionResult> Index(string? search,string? kind,bool mine=false,int page=1,string? sort=null,int? targetId=null)
  {
   if(mine && !User.Identity!.IsAuthenticated)return Challenge();
   search=search?.Trim();if(search?.Length>200)search=search[..200];
@@ -38,8 +38,25 @@ public partial class BuildsController(ApplicationDbContext db) : Controller
   if(kind=="warframe")q=q.Where(b=>b.WarframeId!=null);
   if(kind=="weapon")q=q.Where(b=>b.WeaponId!=null);
   if(!string.IsNullOrEmpty(search)){var text=search.ToLower();q=q.Where(b=>b.Title.ToLower().Contains(text)||b.AuthorName.ToLower().Contains(text)||(b.Warframe!=null&&b.Warframe.Name.ToLower().Contains(text))||(b.Weapon!=null&&b.Weapon.Name.ToLower().Contains(text)));}
-  var total=await q.CountAsync();page=Math.Clamp(page,1,Math.Max(1,(total+11)/12));
-  return View(new BuildCatalogViewModel{Builds=await q.OrderByDescending(x=>x.UpdatedAt).ThenByDescending(x=>x.Id).Skip((page-1)*12).Take(12).ToListAsync(),Search=search,Kind=kind,Mine=mine,Page=page,Total=total});
+  if(targetId is > 0)
+  {
+   if(kind=="warframe") q=q.Where(b=>b.WarframeId==targetId);
+   if(kind=="weapon") q=q.Where(b=>b.WeaponId==targetId);
+  }
+  sort=sort is "new" or "forms" ? sort : "updated";
+  var ordered=sort switch
+  {
+   "new"=>q.OrderByDescending(b=>b.CreatedAt),
+   "forms"=>q.OrderBy(b=>b.FormasCount).ThenByDescending(b=>b.UpdatedAt),
+   _=>q.OrderByDescending(b=>b.UpdatedAt)
+  };
+  var total=await q.CountAsync();
+  page=Math.Clamp(page,1,Math.Max(1,(total+11)/12));
+  return View(new BuildCatalogViewModel
+  {
+   Builds=await ordered.ThenByDescending(b=>b.Id).Skip((page-1)*12).Take(12).ToListAsync(),
+   Search=search,Kind=kind,Mine=mine,Page=page,Total=total,Sort=sort,TargetId=targetId
+  });
  }
  [HttpGet] public async Task<IActionResult> Details(int id)
  {

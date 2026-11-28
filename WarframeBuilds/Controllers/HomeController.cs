@@ -12,7 +12,7 @@ public class HomeController(ApplicationDbContext db,WarframeApiService api,IConf
  public async Task<IActionResult> Index()
  {
   ViewBag.FrameCount=await db.Warframes.CountAsync();ViewBag.WeaponCount=await db.Weapons.CountAsync();ViewBag.ModCount=await db.Mods.CountAsync();ViewBag.BuildCount=await db.Builds.CountAsync();
-  ViewBag.RecentBuilds=await db.Builds.Include(x=>x.Warframe).Include(x=>x.Weapon).OrderByDescending(x=>x.UpdatedAt).Take(4).AsNoTracking().ToListAsync();
+  ViewBag.RecentBuilds=await db.Builds.Include(x=>x.Warframe).Include(x=>x.Weapon).OrderByDescending(x=>x.UpdatedAt).ThenByDescending(x=>x.Id).Take(6).AsNoTracking().ToListAsync();
   return View(await db.Warframes.OrderBy(x=>x.Name).Take(8).AsNoTracking().ToListAsync());
  }
  [HttpPost,Authorize]public async Task<IActionResult> SyncData()

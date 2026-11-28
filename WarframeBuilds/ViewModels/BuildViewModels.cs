@@ -28,6 +28,8 @@ public class BuildEditorViewModel
 }
 public class BuildCatalogViewModel
 {
+    public string Sort { get; set; } = "updated";
+    public int? TargetId { get; set; }
     public List<Build> Builds { get; set; } = new();
     public List<Warframe> Warframes { get; set; } = new();
     public List<Weapon> Weapons { get; set; } = new();
