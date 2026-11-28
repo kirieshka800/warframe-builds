@@ -225,3 +225,15 @@
 @media (max-width: 740px) {
     .mod-board.with-catalog > .equipment-matrix { grid-column: 1; grid-row: 2; }
 }
+
+.equipment-matrix .special-mods { margin: 0 0 14px; padding: 8px; }
+.special-mod-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.equipment-matrix .special-mods h2,
+.equipment-matrix .regular-mods h2 { font-size: 16px; margin: 0 0 8px; }
+.special-mod-grid .slot { border-color: #617694; }
+.special-mod-grid .slot-content { min-height: 70px; }
+.special-mod-grid .installed-mod-image { height: 48px; }
