@@ -12,9 +12,9 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
 
     const initialMessage = catalog.querySelector('[data-catalog-status]').textContent;
     const status = catalog.querySelector('[data-catalog-status]');
-    const cards = Array.from(catalog.querySelectorAll('[data-catalog-mod]'));
-    const slots = Array.from(document.querySelectorAll('[data-drop-slot]'));
-    const allowed = new Map(slots.map(slot => [
+    const cards = Array.from(catalog.querySelectorAll('[data-catalog-mod], [data-catalog-arcane]'));
+    const slots = Array.from(document.querySelectorAll('[data-drop-slot], [data-drop-arcane]'));
+    const allowed = new Map(slots.filter(slot => slot.matches('[data-drop-slot]')).map(slot => [
         slot,
         new Set(Array.from(slot.querySelector('[data-mod-select]').options, option => option.value))
     ]));
@@ -22,18 +22,29 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
     let selected = null;
     let dragging = null;
 
+    const key = card => card?.dataset.catalogMod ?? card?.dataset.catalogArcane;
+    const accepts = (slot, card) => Boolean(card && (slot.matches('[data-drop-arcane]')
+        ? card.dataset.catalogArcane
+        : allowed.get(slot)?.has(card.dataset.catalogMod)));
+
     function highlight(card) {
-        const id = card?.dataset.catalogMod;
         slots.forEach(slot => {
-            slot.classList.toggle('accepts-mod', Boolean(id && allowed.get(slot).has(id)));
+            slot.classList.toggle('accepts-mod', accepts(slot, card));
         });
     }
 
     function install(slot, card) {
-        const id = card?.dataset.catalogMod;
+        const id = key(card);
         if (card?.hidden || !id || catalog.closest('[data-draft-url]').dataset.busy === 'true') return;
-        if (!allowed.get(slot).has(id)) {
-            status.textContent = 'Этот мод не подходит для выбранного слота.';
+        if (!accepts(slot, card)) {
+            status.textContent = 'Карточка не подходит для этого слота.';
+            return;
+        }
+
+        if (slot.matches('[data-drop-arcane]')) {
+            const field = slot.querySelector('[data-build-arcane]');
+            field.value = id;
+            field.dispatchEvent(new Event('change'));
             return;
         }
 
@@ -51,11 +62,19 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         form.requestSubmit();
     }
 
-    catalog.querySelector('[data-catalog-search]').addEventListener('input', event => {
-        const query = event.target.value.trim().toLocaleLowerCase();
-        cards.forEach(card => { card.hidden = card.dataset.installed === 'true' || !card.textContent.toLocaleLowerCase().includes(query); });
-        status.textContent = cards.some(card => !card.hidden) ? initialMessage : 'Подходящих модов нет.';
-    });
+    const searchField = catalog.querySelector('[data-catalog-search]');
+    const typeField = catalog.querySelector('[data-catalog-type]');
+    function filterCards() {
+        const query = searchField.value.trim().toLocaleLowerCase();
+        const type = typeField.value;
+        cards.forEach(card => { const kind = card.dataset.catalogArcane ? 'arcane' : 'mod';
+            card.hidden = card.dataset.installed === 'true' ||
+                (type !== 'all' && kind !== type) || !card.textContent.toLocaleLowerCase().includes(query); });
+        if (selected?.hidden) selected.click();
+        status.textContent = cards.some(card => !card.hidden) ? initialMessage : 'Подходящих карточек нет.';
+    }
+    searchField.addEventListener('input', filterCards);
+    typeField.addEventListener('change', filterCards);
 
     catalog.querySelector('[data-catalog-sort]').addEventListener('change', event => {
         const sort = event.target.value;
@@ -63,9 +82,9 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         cards.sort((left, right) => {
             const a = left.dataset;
             const b = right.dataset;
-            const comparison = sort === 'drain' ? Number(a.modDrain) - Number(b.modDrain)
-                : sort === 'rank' ? Number(b.modRank) - Number(a.modRank)
-                : sort === 'polarity' ? a.modPolarity.localeCompare(b.modPolarity) : 0;
+            const comparison = sort === 'drain' ? Number(a.modDrain ?? Infinity) - Number(b.modDrain ?? Infinity)
+                : sort === 'rank' ? Number(b.modRank ?? -1) - Number(a.modRank ?? -1)
+                : sort === 'polarity' ? (a.modPolarity ?? '—').localeCompare(b.modPolarity ?? '—') : 0;
             return comparison || a.modName.localeCompare(b.modName);
         });
         list.append(...cards);
@@ -82,7 +101,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         });
         card.addEventListener('dragstart', event => {
             dragging = card;
-            event.dataTransfer.setData(dragType, card.dataset.catalogMod);
+            event.dataTransfer.setData(dragType, key(card));
             event.dataTransfer.effectAllowed = 'copy';
             highlight(card);
         });
@@ -101,12 +120,12 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
             install(slot, selected);
         });
         slot.addEventListener('dragover', event => {
-            if (!dragging || !allowed.get(slot).has(dragging.dataset.catalogMod)) return;
+            if (!accepts(slot, dragging)) return;
             event.preventDefault();
             event.dataTransfer.dropEffect = 'copy';
         });
         slot.addEventListener('drop', event => {
-            if (!dragging || event.dataTransfer.getData(dragType) !== dragging.dataset.catalogMod) return;
+            if (!dragging || event.dataTransfer.getData(dragType) !== key(dragging)) return;
             event.preventDefault();
             install(slot, dragging);
         });
@@ -129,6 +148,8 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
     const notes = board.querySelector('[data-plan-notes]');
     const formasLabel = document.querySelector('[data-build-formas]');
     const arcaneFields = Array.from(board.querySelectorAll('[data-build-arcane]'));
+    const arcaneCards = new Map(Array.from(board.querySelectorAll('[data-catalog-arcane]'),
+        card => [card.dataset.catalogArcane, card]));
     const readArcanes = () => [arcaneFields[0]?.value || null, arcaneFields[1]?.value || null];
     let arcanes = readArcanes();
     let savedArcanes = arcanes;
@@ -190,6 +211,28 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         slot.classList.toggle('equipped', Boolean(card));
         slot.querySelector('[data-remove-mod]').hidden = !card;
         slot.querySelector('[data-slot-polarity]').textContent = value.polarity;
+    }
+
+    function renderArcanes() {
+        arcaneFields.forEach((field, index) => {
+            const value = arcanes[index];
+            const slot = field.closest('[data-drop-arcane]');
+            const surface = slot.querySelector('[data-slot-content]');
+            const image = arcaneCards.get(value)?.querySelector('img');
+            const name = document.createElement('h3');
+            name.textContent = value ?? 'Свободный слот';
+            surface.replaceChildren();
+            if (image) {
+                const preview = image.cloneNode();
+                preview.className = 'installed-mod-image';
+                preview.addEventListener('error', () => preview.remove());
+                surface.append(preview);
+            }
+            surface.append(name);
+            slot.querySelector('[data-remove-arcane]').hidden = !value;
+        });
+        arcaneCards.forEach((card, name) => { card.dataset.installed = String(arcanes.includes(name)); });
+        refreshCatalog();
     }
 
     function refreshCatalog() {
@@ -315,6 +358,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         updateControls();
         try {
             renderStats(await send(draft, false));
+            renderArcanes();
             changed = true;
             message.textContent = 'Мистификаторы изменены в черновике.';
         } catch (error) {
@@ -327,8 +371,15 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
         }
     }));
 
+    arcaneFields.forEach(field => {
+        field.closest('[data-drop-arcane]').querySelector('[data-remove-arcane]').addEventListener('click', () => {
+            if (busy) return;
+            field.value = '';
+            field.dispatchEvent(new Event('change'));
+        });
+    });
     savedDraft = new Map(draft);
-    refreshCatalog();
+    renderArcanes();
 
     plan.addEventListener('submit', async event => {
         event.preventDefault();
@@ -369,6 +420,7 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
             renderConfiguration(savedDraft, await send(savedDraft, false, savedArcanes));
             arcanes = savedArcanes;
             arcaneFields.forEach((field, index) => { field.value = arcanes[index] ?? ''; });
+            renderArcanes();
             formasCount = null;
             if (formasLabel) formasLabel.textContent = savedFormas;
             notes.hidden = true;
