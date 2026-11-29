@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 870" width="1320" height="870"><rect width="100%" height="100%" fill="#fff"/><defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#326285"/></marker></defs>
+<text x="34" y="52.666666666666664" font-family="DejaVu Sans,sans-serif" font-size="26" text-anchor="start" fill="#172d40">ЛР19 · Диаграмма коммуникации «Создание билда»</text>
+<text x="34" y="86.0" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="start" fill="#172d40">Warframe Builds · ручное создание авторизованным пользователем</text>
+<line x1="260" y1="163" x2="520" y2="163" stroke="#326285" stroke-width="1.5"/>
+<line x1="284" y1="147" x2="496" y2="147" stroke="#326285" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="496" y1="180" x2="284" y2="180" stroke="#326285" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="274" y="115.33333333333333" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="start" fill="#172d40">1: Открыть создание</text>
+<text x="274" y="134.33333333333334" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="start" fill="#172d40">2: Ввести данные и отправить</text>
+<text x="274" y="203.5" font-family="DejaVu Sans,sans-serif" font-size="12" text-anchor="start" fill="#172d40">4: Показать результат</text>
+<line x1="640" y1="191" x2="640" y2="430" stroke="#326285" stroke-width="1.5"/>
+<line x1="623" y1="218" x2="623" y2="405" stroke="#326285" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="658" y1="405" x2="658" y2="218" stroke="#326285" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="369" y="280.6666666666667" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">1.1: GET /Builds/Create</text>
+<text x="369" y="300.6666666666667" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">2.1: POST /Builds/Create</text>
+<text x="369" y="320.6666666666667" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">3: GET /Builds/Details/{id}</text>
+<text x="684" y="267.6666666666667" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">1.3: Форма с каталогом</text>
+<text x="684" y="287.6666666666667" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">2.4: [успех] 302 → Details</text>
+<text x="684" y="307.6666666666667" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">2.4: [ошибка] Форма и сообщение</text>
+<text x="684" y="327.6666666666667" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">3.2: HTML редактора</text>
+<line x1="495" y1="458" x2="310" y2="693" stroke="#326285" stroke-width="1.5"/>
+<line x1="466" y1="464" x2="319" y2="650" stroke="#326285" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="339" y1="666" x2="486" y2="480" stroke="#326285" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="179" y="513.6666666666666" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">2.3: [ввод корректен]</text>
+<text x="179" y="533.6666666666666" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">SaveNew(новый билд)</text>
+<text x="409" y="594.6666666666666" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">2.3.3: Сохранённый ID</text>
+<text x="409" y="614.6666666666666" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">или ошибка лимита</text>
+<line x1="785" y1="458" x2="990" y2="700" stroke="#326285" stroke-width="1.5"/>
+<line x1="815" y1="470" x2="974" y2="657" stroke="#326285" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="906" y="489.1666666666667" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">1.2: Загрузить список снаряжения</text>
+<text x="906" y="509.1666666666667" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">2.2: Проверить выбранную цель</text>
+<text x="906" y="529.1666666666666" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">3.1: Загрузить сохранённый билд и моды</text>
+<line x1="310" y1="693" x2="990" y2="693" stroke="#326285" stroke-width="1.5"/>
+<line x1="337" y1="677" x2="965" y2="677" stroke="#326285" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="364" y="727.6666666666666" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">2.3.1: Проверить лимиты в транзакции</text>
+<text x="364" y="747.6666666666666" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">2.3.2: [лимит доступен] Записать Build и событие создания</text>
+<rect x="40" y="135" width="220" height="56" fill="#edf5ff" stroke="#527593"/>
+<text x="150.0" y="168.0" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#172d40" text-decoration="underline">: Пользователь</text>
+<rect x="520" y="135" width="240" height="56" fill="#edf5ff" stroke="#527593"/>
+<text x="640.0" y="168.0" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#172d40" text-decoration="underline">интерфейс: Браузер</text>
+<rect x="495" y="430" width="290" height="56" fill="#edf5ff" stroke="#527593"/>
+<text x="640.0" y="463.0" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#172d40" text-decoration="underline">контроллер: BuildsController</text>
+<rect x="60" y="665" width="250" height="56" fill="#edf5ff" stroke="#527593"/>
+<text x="185.0" y="698.0" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#172d40" text-decoration="underline">лимиты: BuildQuota</text>
+<rect x="990" y="665" width="285" height="70" fill="#edf5ff" stroke="#527593"/>
+<text x="1132.5" y="694.5" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#172d40" text-decoration="underline">база: ApplicationDbContext</text>
+<text x="1132.5" y="715.5" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#172d40" text-decoration="underline">EF Core → PostgreSQL</text>
+<text x="34" y="809.6666666666666" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">Номера задают порядок сообщений. Шаг 3 выполняется только после успешного сохранения.</text>
+<text x="34" y="829.6666666666666" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="start" fill="#172d40">На шаге 2 форма передаёт название, снаряжение, настройки и видимость. Билд сохраняется с ID владельца и пустой матрицей модов.</text>
+</svg>

@@ -42,3 +42,12 @@
 
 ![Компоненты исходного кода](previews/04-component-1.svg)
 ![Компоненты сборки и выполнения](previews/04-component-2.svg)
+
+
+## ЛР19 · Диаграмма коммуникации
+
+Ручное создание билда, проверка снаряжения и лимитов, переход в редактор.
+
+- [Draw.io](diagrams/06-communication.drawio)
+- [Изображение](previews/06-communication.svg)
+- [PDF](06-communication.pdf)
