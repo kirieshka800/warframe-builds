@@ -1,0 +1,341 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="physical" name="Физическая схема PostgreSQL">
+    <mxGraphModel page="1" pageWidth="1540" pageHeight="1630" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Warframe Builds · физическая схема PostgreSQL 17" vertex="1" style="text;html=1;align=left;fontSize=27;fontStyle=1;" parent="1">
+          <mxGeometry as="geometry" x="65" y="25" width="1400" height="46" />
+        </mxCell>
+        <mxCell id="legend" value="PK — первичный ключ · FK — внешний ключ · ? — допускает NULL · поля и типы получены из PostgreSQL" vertex="1" style="text;html=1;align=left;fontSize=14;" parent="1">
+          <mxGeometry as="geometry" x="65" y="72" width="1400" height="26" />
+        </mxCell>
+        <mxCell id="Builds" value="Builds" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="525" y="110" width="410" height="362" />
+        </mxCell>
+        <mxCell id="Builds.Id" value="PK Id   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.Title" value="Title   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.Description" value="Description   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="76" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.FormasCount" value="FormasCount   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="98" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.HelminthAbility" value="HelminthAbility   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="120" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.WarframeId" value="FK WarframeId   integer ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="142" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.AuthorName" value="AuthorName   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="164" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.UserId" value="UserId   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="186" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.CreatedAt" value="CreatedAt   timestamp with time zone" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="208" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.HasReactor" value="HasReactor   boolean" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="230" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.UpdatedAt" value="UpdatedAt   timestamp with time zone" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="252" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.WeaponId" value="FK WeaponId   integer ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="274" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.ArcaneOne" value="ArcaneOne   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="296" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.ArcaneTwo" value="ArcaneTwo   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="318" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Builds.IsPublic" value="IsPublic   boolean" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Builds">
+          <mxGeometry as="geometry" x="0" y="340" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Warframes" value="Warframes" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="65" y="110" width="410" height="230" />
+        </mxCell>
+        <mxCell id="Warframes.Id" value="PK Id   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Warframes">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Warframes.Name" value="Name   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Warframes">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Warframes.Description" value="Description   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Warframes">
+          <mxGeometry as="geometry" x="0" y="76" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Warframes.BaseHealth" value="BaseHealth   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Warframes">
+          <mxGeometry as="geometry" x="0" y="98" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Warframes.BaseShield" value="BaseShield   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Warframes">
+          <mxGeometry as="geometry" x="0" y="120" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Warframes.BaseArmor" value="BaseArmor   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Warframes">
+          <mxGeometry as="geometry" x="0" y="142" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Warframes.BaseEnergy" value="BaseEnergy   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Warframes">
+          <mxGeometry as="geometry" x="0" y="164" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Warframes.ImageUrl" value="ImageUrl   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Warframes">
+          <mxGeometry as="geometry" x="0" y="186" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Warframes.ImageName" value="ImageName   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Warframes">
+          <mxGeometry as="geometry" x="0" y="208" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons" value="Weapons" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="65" y="435" width="410" height="384" />
+        </mxCell>
+        <mxCell id="Weapons.Id" value="PK Id   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.Name" value="Name   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.Category" value="Category   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="76" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.Description" value="Description   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="98" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.Polarity" value="Polarity   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="120" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.Rarity" value="Rarity   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="142" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.BaseDamage" value="BaseDamage   double precision" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="164" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.CriticalChance" value="CriticalChance   double precision" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="186" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.CriticalMultiplier" value="CriticalMultiplier   double precision" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="208" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.FireRate" value="FireRate   double precision" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="230" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.ImageName" value="ImageName   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="252" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.MagazineSize" value="MagazineSize   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="274" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.ReloadTime" value="ReloadTime   double precision" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="296" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.StatusChance" value="StatusChance   double precision" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="318" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.UniqueName" value="UniqueName   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="340" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Weapons.WeaponType" value="WeaponType   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Weapons">
+          <mxGeometry as="geometry" x="0" y="362" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildMods" value="BuildMods" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="1050" y="110" width="410" height="164" />
+        </mxCell>
+        <mxCell id="BuildMods.BuildId" value="FK BuildId   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildMods">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildMods.SlotIndex" value="SlotIndex   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildMods">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildMods.ModId" value="FK ModId   integer ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildMods">
+          <mxGeometry as="geometry" x="0" y="76" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildMods.Id" value="PK Id   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildMods">
+          <mxGeometry as="geometry" x="0" y="98" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildMods.CurrentRank" value="CurrentRank   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildMods">
+          <mxGeometry as="geometry" x="0" y="120" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildMods.SlotPolarity" value="SlotPolarity   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildMods">
+          <mxGeometry as="geometry" x="0" y="142" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods" value="Mods" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="1050" y="385" width="410" height="340" />
+        </mxCell>
+        <mxCell id="Mods.Id" value="PK Id   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.Name" value="Name   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.Description" value="Description   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="76" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.BaseDrain" value="BaseDrain   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="98" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.Polarity" value="Polarity   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="120" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.Rarity" value="Rarity   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="142" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.BaseRank" value="BaseRank   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="164" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.MaxRank" value="MaxRank   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="186" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.ImageName" value="ImageName   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="208" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.Compatibility" value="Compatibility   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="230" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.IsExilus" value="IsExilus   boolean" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="252" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.LevelStatsJson" value="LevelStatsJson   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="274" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.Type" value="Type   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="296" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Mods.UniqueName" value="UniqueName   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Mods">
+          <mxGeometry as="geometry" x="0" y="318" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildComments" value="BuildComments" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="525" y="600" width="410" height="142" />
+        </mxCell>
+        <mxCell id="BuildComments.Id" value="PK Id   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildComments">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildComments.BuildId" value="FK BuildId   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildComments">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildComments.AuthorName" value="AuthorName   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildComments">
+          <mxGeometry as="geometry" x="0" y="76" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildComments.Text" value="Text   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildComments">
+          <mxGeometry as="geometry" x="0" y="98" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildComments.CreatedAt" value="CreatedAt   timestamp with time zone" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildComments">
+          <mxGeometry as="geometry" x="0" y="120" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides" value="Guides" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="65" y="965" width="410" height="274" />
+        </mxCell>
+        <mxCell id="Guides.Id" value="PK Id   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides.Title" value="Title   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides.Description" value="Description   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="76" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides.Content" value="Content   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="98" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides.Category" value="Category   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="120" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides.Author" value="Author   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="142" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides.ReadTime" value="ReadTime   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="164" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides.IconClass" value="IconClass   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="186" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides.IsFeatured" value="IsFeatured   boolean" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="208" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides.ImageUrl" value="ImageUrl   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="230" width="410" height="22" />
+        </mxCell>
+        <mxCell id="Guides.UserId" value="UserId   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="Guides">
+          <mxGeometry as="geometry" x="0" y="252" width="410" height="22" />
+        </mxCell>
+        <mxCell id="GearItems" value="GearItems" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="525" y="965" width="410" height="164" />
+        </mxCell>
+        <mxCell id="GearItems.Id" value="PK Id   integer" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="GearItems">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="GearItems.Name" value="Name   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="GearItems">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="GearItems.Category" value="Category   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="GearItems">
+          <mxGeometry as="geometry" x="0" y="76" width="410" height="22" />
+        </mxCell>
+        <mxCell id="GearItems.Description" value="Description   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="GearItems">
+          <mxGeometry as="geometry" x="0" y="98" width="410" height="22" />
+        </mxCell>
+        <mxCell id="GearItems.Polarity" value="Polarity   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="GearItems">
+          <mxGeometry as="geometry" x="0" y="120" width="410" height="22" />
+        </mxCell>
+        <mxCell id="GearItems.Rarity" value="Rarity   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="GearItems">
+          <mxGeometry as="geometry" x="0" y="142" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildCreationEvents" value="BuildCreationEvents" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="1050" y="965" width="410" height="76" />
+        </mxCell>
+        <mxCell id="BuildCreationEvents.Day" value="Day   timestamp with time zone" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildCreationEvents">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="BuildCreationEvents.UserId" value="UserId   text" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="BuildCreationEvents">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="LegacyBuildModsBackup" value="LegacyBuildModsBackup" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="65" y="1320" width="410" height="164" />
+        </mxCell>
+        <mxCell id="LegacyBuildModsBackup.BuildId" value="BuildId   integer ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="LegacyBuildModsBackup">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="LegacyBuildModsBackup.SlotIndex" value="SlotIndex   integer ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="LegacyBuildModsBackup">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="LegacyBuildModsBackup.ModId" value="ModId   integer ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="LegacyBuildModsBackup">
+          <mxGeometry as="geometry" x="0" y="76" width="410" height="22" />
+        </mxCell>
+        <mxCell id="LegacyBuildModsBackup.Id" value="Id   integer ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="LegacyBuildModsBackup">
+          <mxGeometry as="geometry" x="0" y="98" width="410" height="22" />
+        </mxCell>
+        <mxCell id="LegacyBuildModsBackup.CurrentRank" value="CurrentRank   integer ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="LegacyBuildModsBackup">
+          <mxGeometry as="geometry" x="0" y="120" width="410" height="22" />
+        </mxCell>
+        <mxCell id="LegacyBuildModsBackup.SlotPolarity" value="SlotPolarity   text ?" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="LegacyBuildModsBackup">
+          <mxGeometry as="geometry" x="0" y="142" width="410" height="22" />
+        </mxCell>
+        <mxCell id="__EFMigrationsHistory" value="__EFMigrationsHistory" vertex="1" style="swimlane;html=1;startSize=32;horizontal=1;collapsible=0;fillColor=#e5efff;strokeColor=#4c6e91;fontStyle=1;fontSize=15;" parent="1">
+          <mxGeometry as="geometry" x="525" y="1320" width="410" height="76" />
+        </mxCell>
+        <mxCell id="__EFMigrationsHistory.MigrationId" value="PK MigrationId   character varying(150)" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="__EFMigrationsHistory">
+          <mxGeometry as="geometry" x="0" y="32" width="410" height="22" />
+        </mxCell>
+        <mxCell id="__EFMigrationsHistory.ProductVersion" value="ProductVersion   character varying(32)" vertex="1" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=9;fontSize=13;" parent="__EFMigrationsHistory">
+          <mxGeometry as="geometry" x="0" y="54" width="410" height="22" />
+        </mxCell>
+        <mxCell id="fk0" edge="1" parent="1" source="Builds" target="BuildComments" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#406583;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToMany;" value="Id — BuildId">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="fk1" edge="1" parent="1" source="Builds" target="BuildMods" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#406583;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToMany;" value="Id — BuildId">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="fk2" edge="1" parent="1" source="Mods" target="BuildMods" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#406583;strokeWidth=1.5;startArrow=ERzeroToOne;endArrow=ERzeroToMany;" value="Id — ModId">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="fk3" edge="1" parent="1" source="Warframes" target="Builds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#406583;strokeWidth=1.5;startArrow=ERzeroToOne;endArrow=ERzeroToMany;" value="Id — WarframeId">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="fk4" edge="1" parent="1" source="Weapons" target="Builds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#406583;strokeWidth=1.5;startArrow=ERzeroToOne;endArrow=ERzeroToMany;" value="Id — WeaponId">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
