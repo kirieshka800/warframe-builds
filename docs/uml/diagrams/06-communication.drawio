@@ -6,130 +6,121 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="title" value="ЛР19 · Диаграмма коммуникации «Создание билда»" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=26;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="30" y="20" width="1260" height="48" />
+          <mxGeometry as="geometry" x="32" y="22" width="1240" height="48" />
         </mxCell>
-        <mxCell id="scope" value="Warframe Builds · ручное создание авторизованным пользователем" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="30" y="65" width="1260" height="32" />
+        <mxCell id="scope" value="Warframe Builds · ручное создание сборки после входа" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="32" y="70" width="1240" height="32" />
         </mxCell>
         <mxCell id="user-ui" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=none;" source="user" target="ui">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="260" y="163" />
-            <mxPoint as="targetPoint" x="520" y="163" />
+            <mxPoint as="sourcePoint" x="225" y="270" />
+            <mxPoint as="targetPoint" x="490" y="270" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="user-send" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;">
+        <mxCell id="start" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;html=1;fontSize=13;labelBackgroundColor=#ffffff;" value="1: Открыть форму&lt;br&gt;2: Отправить параметры">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="284" y="147" />
-            <mxPoint as="targetPoint" x="496" y="147" />
+            <mxPoint as="sourcePoint" x="246" y="248" />
+            <mxPoint as="targetPoint" x="470" y="248" />
+            <mxPoint as="offset" x="0" y="-38" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="user-answer" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;">
+        <mxCell id="end" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;html=1;fontSize=13;labelBackgroundColor=#ffffff;" value="4: Показать редактор или ошибку">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="496" y="180" />
-            <mxPoint as="targetPoint" x="284" y="180" />
+            <mxPoint as="sourcePoint" x="470" y="294" />
+            <mxPoint as="targetPoint" x="246" y="294" />
+            <mxPoint as="offset" x="0" y="27" />
           </mxGeometry>
-        </mxCell>
-        <mxCell id="user-label" value="1: Открыть создание&lt;br&gt;2: Ввести данные и отправить" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=13;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="270" y="99" width="248" height="43" />
-        </mxCell>
-        <mxCell id="user-return" value="4: Показать результат" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=12;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="270" y="186" width="250" height="27" />
         </mxCell>
         <mxCell id="ui-controller" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=none;" source="ui" target="controller">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="640" y="191" />
-            <mxPoint as="targetPoint" x="640" y="430" />
+            <mxPoint as="sourcePoint" x="685" y="270" />
+            <mxPoint as="targetPoint" x="1025" y="270" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="http-send" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;">
+        <mxCell id="request" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;html=1;fontSize=13;labelBackgroundColor=#ffffff;" value="1.1: GET /Builds/Create&lt;br&gt;2.1: POST /Builds/Create&lt;br&gt;3: [успех] GET /Builds/Details/{id}">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="623" y="218" />
-            <mxPoint as="targetPoint" x="623" y="405" />
+            <mxPoint as="sourcePoint" x="710" y="246" />
+            <mxPoint as="targetPoint" x="1000" y="246" />
+            <mxPoint as="offset" x="0" y="-50" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="http-reply" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;">
+        <mxCell id="reply" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;html=1;fontSize=13;labelBackgroundColor=#ffffff;" value="1.3: Вернуть форму&lt;br&gt;2.4a: [успех] 302 → Details&lt;br&gt;2.4b: [ошибка] Вернуть форму&lt;br&gt;3.2: Вернуть редактор">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="658" y="405" />
-            <mxPoint as="targetPoint" x="658" y="218" />
+            <mxPoint as="sourcePoint" x="1000" y="293" />
+            <mxPoint as="targetPoint" x="710" y="293" />
+            <mxPoint as="offset" x="0" y="54" />
           </mxGeometry>
-        </mxCell>
-        <mxCell id="http-requests" value="1.1: GET /Builds/Create&lt;br&gt;2.1: POST /Builds/Create&lt;br&gt;3: GET /Builds/Details/{id}" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="365" y="255" width="250" height="82" />
-        </mxCell>
-        <mxCell id="http-replies" value="1.3: Форма с каталогом&lt;br&gt;2.4: [успех] 302 → Details&lt;br&gt;2.4: [ошибка] Форма и сообщение&lt;br&gt;3.2: HTML редактора" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="680" y="238" width="385" height="110" />
-        </mxCell>
-        <mxCell id="controller-quota" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=none;" source="controller" target="quota">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="495" y="458" />
-            <mxPoint as="targetPoint" x="310" y="693" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="quota-send" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="466" y="464" />
-            <mxPoint as="targetPoint" x="319" y="650" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="quota-reply" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="339" y="666" />
-            <mxPoint as="targetPoint" x="486" y="480" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="quota-req" value="2.3: [ввод корректен]&lt;br&gt;SaveNew(новый билд)" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="175" y="487" width="270" height="64" />
-        </mxCell>
-        <mxCell id="quota-res" value="2.3.3: Сохранённый ID&lt;br&gt;или ошибка лимита" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="405" y="569" width="240" height="62" />
         </mxCell>
         <mxCell id="controller-db" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=none;" source="controller" target="db">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="785" y="458" />
-            <mxPoint as="targetPoint" x="990" y="700" />
+            <mxPoint as="sourcePoint" x="1155" y="300" />
+            <mxPoint as="targetPoint" x="1155" y="610" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="db-send" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;">
+        <mxCell id="lookup" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;html=1;fontSize=13;labelBackgroundColor=#ffffff;" value="1.2: Загрузить снаряжение&lt;br&gt;2.2: Проверить цель сборки&lt;br&gt;3.1: Загрузить билд и моды">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="815" y="470" />
-            <mxPoint as="targetPoint" x="974" y="657" />
+            <mxPoint as="sourcePoint" x="1136" y="335" />
+            <mxPoint as="targetPoint" x="1136" y="575" />
+            <mxPoint as="offset" x="-119" y="0" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="db-label" value="1.2: Загрузить список снаряжения&lt;br&gt;2.2: Проверить выбранную цель&lt;br&gt;3.1: Загрузить сохранённый билд и моды" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="902" y="462" width="410" height="85" />
+        <mxCell id="controller-quota" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=none;" source="controller" target="quota">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1040" y="300" />
+            <mxPoint as="targetPoint" x="705" y="640" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quota-call" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;html=1;fontSize=13;labelBackgroundColor=#ffffff;" value="2.3: [ввод корректен]&lt;br&gt;SaveNew(билд)">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1013" y="313" />
+            <mxPoint as="targetPoint" x="690" y="600" />
+            <mxPoint as="offset" x="-165" y="16" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quota-reply" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;html=1;fontSize=13;labelBackgroundColor=#ffffff;" value="2.3.3: ID или ошибка лимита">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="723" y="640" />
+            <mxPoint as="targetPoint" x="1040" y="314" />
+            <mxPoint as="offset" x="45" y="76" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="quota-db" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=none;" source="quota" target="db">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="310" y="693" />
-            <mxPoint as="targetPoint" x="990" y="693" />
+            <mxPoint as="sourcePoint" x="705" y="640" />
+            <mxPoint as="targetPoint" x="1025" y="640" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="quota-db-send" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;">
+        <mxCell id="save" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;html=1;fontSize=13;labelBackgroundColor=#ffffff;" value="2.3.1: Проверить лимиты">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="337" y="677" />
-            <mxPoint as="targetPoint" x="965" y="677" />
+            <mxPoint as="sourcePoint" x="730" y="620" />
+            <mxPoint as="targetPoint" x="1000" y="620" />
+            <mxPoint as="offset" x="0" y="-23" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="quota-db-label" value="2.3.1: Проверить лимиты в транзакции&lt;br&gt;2.3.2: [лимит доступен] Записать Build и событие создания" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="360" y="702" width="610" height="62" />
+        <mxCell id="persist" edge="1" parent="1" style="edgeStyle=none;strokeWidth=1.5;strokeColor=#326285;endArrow=open;endFill=0;html=1;fontSize=13;labelBackgroundColor=#ffffff;" value="2.3.2: [лимит доступен]&lt;br&gt;Записать билд и событие создания">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="730" y="659" />
+            <mxPoint as="targetPoint" x="1000" y="659" />
+            <mxPoint as="offset" x="0" y="39" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="user" value=": Пользователь" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fillColor=#edf5ff;strokeColor=#527593;fontStyle=4;">
-          <mxGeometry as="geometry" x="40" y="135" width="220" height="56" />
+        <mxCell id="user" value=":Пользователь" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fillColor=#edf5ff;strokeColor=#527593;fontStyle=4;">
+          <mxGeometry as="geometry" x="45" y="240" width="180" height="60" />
         </mxCell>
-        <mxCell id="ui" value="интерфейс: Браузер" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fillColor=#edf5ff;strokeColor=#527593;fontStyle=4;">
-          <mxGeometry as="geometry" x="520" y="135" width="240" height="56" />
+        <mxCell id="ui" value="ui:Браузер" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fillColor=#edf5ff;strokeColor=#527593;fontStyle=4;">
+          <mxGeometry as="geometry" x="490" y="240" width="195" height="60" />
         </mxCell>
-        <mxCell id="controller" value="контроллер: BuildsController" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fillColor=#edf5ff;strokeColor=#527593;fontStyle=4;">
-          <mxGeometry as="geometry" x="495" y="430" width="290" height="56" />
+        <mxCell id="controller" value="controller:BuildsController" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fillColor=#edf5ff;strokeColor=#527593;fontStyle=4;">
+          <mxGeometry as="geometry" x="1025" y="240" width="260" height="60" />
         </mxCell>
-        <mxCell id="quota" value="лимиты: BuildQuota" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fillColor=#edf5ff;strokeColor=#527593;fontStyle=4;">
-          <mxGeometry as="geometry" x="60" y="665" width="250" height="56" />
+        <mxCell id="quota" value="quota:BuildQuota" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fillColor=#edf5ff;strokeColor=#527593;fontStyle=4;">
+          <mxGeometry as="geometry" x="470" y="610" width="235" height="60" />
         </mxCell>
-        <mxCell id="db" value="база: ApplicationDbContext&lt;br&gt;EF Core → PostgreSQL" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fillColor=#edf5ff;strokeColor=#527593;fontStyle=4;">
-          <mxGeometry as="geometry" x="990" y="665" width="285" height="70" />
+        <mxCell id="db" value="db:ApplicationDbContext" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fillColor=#edf5ff;strokeColor=#527593;fontStyle=4;">
+          <mxGeometry as="geometry" x="1025" y="610" width="260" height="60" />
         </mxCell>
-        <mxCell id="foot" value="Номера задают порядок сообщений. Шаг 3 выполняется только после успешного сохранения.&lt;br&gt;На шаге 2 форма передаёт название, снаряжение, настройки и видимость. Билд сохраняется с ID владельца и пустой матрицей модов." vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
-          <mxGeometry as="geometry" x="30" y="783" width="1260" height="64" />
+        <mxCell id="foot" value="Сплошная линия между объектами показывает путь связи. Стрелки вдоль неё указывают направление сообщений.&lt;br&gt;Порядок задаётся номерами. Варианты 2.4a и 2.4b взаимоисключающие." vertex="1" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;align=left;verticalAlign=middle;text;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="36" y="785" width="1240" height="61" />
         </mxCell>
       </root>
     </mxGraphModel>
