@@ -8,3 +8,5 @@
 Дополнительные схемы отдельно от отчёта: [карта экранов](screens.svg), [C4 контекст](c4-context.svg), [C4 контейнеры](c4-containers.svg), [User Flow](user-flow.svg).
 
 [Редактируемая физическая схема PostgreSQL в Draw.io](LR22-Database.drawio).
+
+[ЛР31 — функциональные тест-кейсы по ЛР30](LR31-Functional-Tests.docx) · [Результаты прогона](LR31-RESULTS.md).
