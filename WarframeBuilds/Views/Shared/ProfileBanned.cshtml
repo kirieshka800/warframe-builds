@@ -1,0 +1,8 @@
+@model WarframeBuilds.Services.ProfileBan
+@{ ViewData["Title"] = "Профиль заблокирован"; }
+<section class="panel">
+    <h1>Профиль заблокирован</h1>
+    <p>Причина: @Model.Reason</p>
+    <p>До @Model.Until.ToString("dd.MM.yyyy HH:mm") UTC</p>
+    <form method="post" action="/auth/logout">@Html.AntiForgeryToken()<button class="button">Выйти из профиля</button></form>
+</section>

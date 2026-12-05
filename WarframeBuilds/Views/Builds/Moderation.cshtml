@@ -1,0 +1,31 @@
+@model WarframeBuilds.Controllers.ModerationPage
+@{ ViewData["Title"] = "Модерация"; }
+<h1>Модерация</h1>
+<section class="panel">
+    <h2>Создано сборок сегодня</h2>
+    <strong>@Model.Today</strong> за сутки по UTC
+    <svg width="140" height="82" viewBox="0 0 120 70" role="img" aria-label="Создано @Model.Today сборок при дневном лимите @Model.DailyLimit">
+        <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="currentColor" opacity=".22" stroke-width="9"/>
+        <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="currentColor" stroke-width="9" pathLength="100"
+              stroke-dasharray="@(Math.Clamp(100m * Model.Today / Model.DailyLimit, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture)) 100"/>
+    </svg>
+    <p>Обычный дневной лимит сайта — @Model.DailyLimit. Сброс лимитов и удаление сборок сохраняют статистику.</p>
+</section>
+<section class="panel">
+    <h2>Заблокировать профиль</h2>
+    <form asp-action="BanProfile" method="post">
+        <label>ID профиля <input name="profileId" value="@Model.ProfileId" maxlength="256" required /></label>
+        <label>Причина <textarea name="reason" maxlength="500" required></textarea></label>
+        <label>Срок в часах <input type="number" name="hours" value="24" min="1" max="8760" required /></label>
+        <button class="button">Заблокировать</button>
+    </form>
+</section>
+<section class="panel">
+    <h2>Активные блокировки</h2>
+    @if (Model.Bans.Count == 0) { <p>Активных блокировок нет.</p> }
+    @foreach (var ban in Model.Bans)
+    {
+        <article><strong>@ban.UserId</strong><p>@ban.Reason · до @ban.Until.ToString("dd.MM.yyyy HH:mm") UTC</p>
+        <form asp-action="UnbanProfile" method="post"><input type="hidden" name="profileId" value="@ban.UserId" /><button class="button">Снять блокировку</button></form></article>
+    }
+</section>

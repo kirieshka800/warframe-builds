@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using WarframeBuilds.Data;
 using WarframeBuilds.Services;
 var builder=WebApplication.CreateBuilder(args);
-builder.Services.AddControllersWithViews(o=>o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddControllersWithViews(o=>{o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());o.Filters.Add<ProfileBanFilter>();});
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
  .AddCookie(o=>{o.LoginPath=builder.Configuration.GetValue("Authentication:AllowLocalProfiles",true)?"/auth/profile":"/auth/login";o.AccessDeniedPath="/Home/AccessDenied";o.ExpireTimeSpan=TimeSpan.FromDays(90);o.SlidingExpiration=true;o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Lax;})
  .AddSteam(options =>

@@ -6,6 +6,7 @@
 }
 @if(Model.CanResetDailyLimits)
 {
+    <a class="button" asp-action="Moderation">Модерация и статистика</a>
     <form action="/Builds/ResetDailyLimits" method="post" data-confirm="Сбросить дневные лимиты для всех пользователей?">
         @Html.AntiForgeryToken()
         <button class="button">Сбросить дневные лимиты</button>
