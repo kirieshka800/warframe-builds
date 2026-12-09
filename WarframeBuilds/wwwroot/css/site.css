@@ -247,3 +247,64 @@
 .quota-meter small { color: var(--muted); }
 .quota-full progress { accent-color: #ffabab; }
 .quota-panel > p { margin: 0; }
+
+
+/* Compact, aligned actions without changing the existing theme. */
+.workbench-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: stretch;
+    gap: 8px;
+}
+.workbench-search > input { min-width: 0; min-height: 44px; margin: 0; }
+.workbench-actions,
+.editor-toolbar > .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 8px;
+}
+.editor-toolbar > .actions {
+    grid-template-columns: repeat(2, minmax(0, max-content));
+}
+.workbench-actions > .button,
+.editor-toolbar > .actions > .button,
+.editor-heading > .actions > .button,
+.editor-heading > .actions > form > .button {
+    min-height: 44px;
+    max-width: 100%;
+    padding: 8px 14px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.editor-heading > .actions { align-items: stretch; gap: 8px; }
+.editor-heading > .actions > form { display: flex; min-width: 0; }
+.editor-heading > .actions > form > .button { width: 100%; }
+
+.button {
+    transition: background-color 140ms ease, border-color 140ms ease,
+        color 140ms ease, transform 100ms ease;
+}
+.button:not(:disabled):not([aria-disabled="true"]):active {
+    transform: translateY(1px);
+}
+.button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+    .workbench-search { grid-template-columns: minmax(0, 1fr); }
+    .workbench-actions { justify-self: start; max-width: 100%; }
+}
+@media (max-width: 520px) {
+    .workbench-actions { justify-self: stretch; }
+    .editor-toolbar > .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .editor-heading > .actions > .button,
+    .editor-heading > .actions > form { flex: 1 1 135px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .button { transition: none; }
+    .button:not(:disabled):not([aria-disabled="true"]):active { transform: none; }
+}

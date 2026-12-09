@@ -3,26 +3,44 @@
     ViewData["Title"] = "Каталог и конструктор билдов";
     var recent = ViewBag.RecentBuilds as List<Build> ?? new();
 }
-<section class="workbench">
-    <div>
-        <p class="eyebrow">TENNO LAB</p>
-        <h1>Билды Warframe</h1>
-        <p>Найдите сборку для своего снаряжения или настройте собственную.</p>
-        <form action="/Builds" method="get" class="workbench-search">
-            <input name="search" type="search" aria-label="Поиск сборок" placeholder="Название сборки, автор или снаряжение"/>
-            <button class="button primary">Найти билд</button>
-        </form>
-        <div class="actions">
-            <a class="button" href="/Builds/Create">Создать билд</a>
-        </div>
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<div class="home-page">
+<div class="home-space" aria-hidden="true">
+    <div class="home-space-window">
+        <div class="home-stars"></div>
+        <div class="home-planet"></div>
     </div>
-    <nav class="workbench-nav" aria-label="Каталоги билдов">
-        <a href="/Builds?kind=warframe">Варфреймы <span>@ViewBag.FrameCount в арсенале →</span></a>
-        <a href="/Builds?kind=weapon">Оружие <span>@ViewBag.WeaponCount в арсенале →</span></a>
-        <a href="/Database">Арсенал <span>@ViewBag.ModCount модов →</span></a>
+</div>
+<section class="home-hero" aria-labelledby="home-title" data-enter>
+    <div class="home-intro">
+        <h1 id="home-title">Билды <span>Warframe</span></h1>
+        <p>Соберите варфрейм или оружие под свой стиль игры. Выбирайте моды и проверяйте вместимость и характеристики сборки.</p>
+        <a class="button primary home-create" href="/Builds/Create">Собрать билд <span aria-hidden="true">→</span></a>
+        <form action="/Builds" method="get" class="home-search" role="search">
+            <label for="home-search">Поиск по публичным билдам</label>
+            <div class="home-search-field">
+                <input id="home-search" name="search" type="search" placeholder="Название, автор или снаряжение" />
+                <button class="button" type="submit">Найти билд</button>
+            </div>
+        </form>
+    </div>
+    <nav class="home-catalog" aria-label="Каталоги билдов">
+        <h2>Снаряжение и моды</h2>
+        <a href="/Builds?kind=warframe">
+            <span>Варфреймы <small>В арсенале</small></span>
+            <strong>@ViewBag.FrameCount</strong><span aria-hidden="true">↗</span>
+        </a>
+        <a href="/Builds?kind=weapon">
+            <span>Оружие <small>В арсенале</small></span>
+            <strong>@ViewBag.WeaponCount</strong><span aria-hidden="true">↗</span>
+        </a>
+        <a href="/Database">
+            <span>Арсенал <small>Модов в справочнике</small></span>
+            <strong>@ViewBag.ModCount</strong><span aria-hidden="true">↗</span>
+        </a>
     </nav>
 </section>
-<section class="section">
+<section class="section home-section">
     <div class="section-title"><h2>Недавно обновлённые билды</h2><a href="/Builds">Все билды →</a></div>
     @if(recent.Count == 0)
     {
@@ -39,20 +57,19 @@
         }
     </div>
 </section>
-<section class="section">
+<section class="section home-section home-arsenal">
     <div class="section-title"><h2>Билды по варфрейму</h2><a href="/Database">Весь арсенал →</a></div>
     <div class="card-grid">
         @foreach(var frame in Model)
         {
             <a class="equipment-card" href="/Builds?kind=warframe&amp;targetId=@frame.Id">
-                <div class="equipment-glyph">
-                    @if(!string.IsNullOrWhiteSpace(frame.ImageName))
-                    {
-                        <img src="https://cdn.warframestat.us/img/@frame.ImageName" alt="" loading="lazy" data-equipment-image/>
-                    }
-                </div>
                 <h3>@frame.Name</h3><span class="card-link">Смотреть билды →</span>
             </a>
         }
     </div>
 </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/home-scroll.js" asp-append-version="true" defer></script>
+}

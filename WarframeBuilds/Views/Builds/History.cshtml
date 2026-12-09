@@ -1,0 +1,247 @@
+@model WarframeBuilds.Controllers.HistoryPage
+@{
+    ViewData["Title"] = "История версий";
+    var root = Model.Build.Id;
+    var active = Model.To;
+    var changes = Model.Left.Keys.Union(Model.Right.Keys).Where(k => Model.Left.GetValueOrDefault(k) != Model.Right.GetValueOrDefault(k)).ToList();
+    var grouped = Model.Versions.GroupBy(v => v.BuildId).ToDictionary(group => group.Key, group => group.ToArray());
+    var rootKey = grouped[root][0].Key;
+    var parents = new Dictionary<string, string>();
+    var firstVersions = grouped.Values.Select(line => line[0].Key).ToHashSet();
+    var keys = Model.Versions.Select(version => version.Key).ToHashSet();
+    foreach (var line in grouped.Values)
+        for (var i = 1; i < line.Length; i++)
+            parents.Add(line[i].Key, line[i - 1].Key);
+
+    var palette = new[] { "#62ed9c", "#ff6877", "#75dada", "#ffa46b", "#8eadff", "#f1a0d5" };
+    var colors = new Dictionary<int, string> { [root] = "#f6c65d" };
+    var primary = 0;
+    foreach (var branch in Model.Branches.Where(branch => grouped.ContainsKey(branch.BuildId)))
+    {
+        var child = grouped[branch.BuildId][0].Key;
+        var source = $"{branch.SourceBuildId}:{branch.SourceNumber}";
+        parents.Add(child, source != child && keys.Contains(source) ? source : rootKey);
+        colors[branch.BuildId] = branch.SourceBuildId == root ? palette[primary++ % palette.Length]
+            : palette[2 + branch.BuildId % (palette.Length - 2)];
+    }
+
+    var children = parents.ToLookup(pair => pair.Value, pair => pair.Key);
+    var offsets = new Dictionary<string, int> { [rootKey] = 0 };
+
+    // Reserve the whole child interval, including its labels. A continuation stays on axis.
+    (int Left, int Right) Measure(string key)
+    {
+        var descendants = children[key].ToArray();
+        var middle = descendants.FirstOrDefault(child => !firstVersions.Contains(child));
+        if (descendants.Length == 1) middle = descendants[0];
+        var left = firstVersions.Contains(key) ? -86 : -32;
+        var right = firstVersions.Contains(key) ? 86 : 58;
+        if (middle != null)
+        {
+            var bounds = Measure(middle);
+            offsets[middle] = 0;
+            left = Math.Min(left, bounds.Left);
+            right = Math.Max(right, bounds.Right);
+        }
+
+        foreach (var child in descendants.Where(child => child != middle))
+        {
+            var bounds = Measure(child);
+            if (-left <= right)
+            {
+                offsets[child] = left - 14 - bounds.Right;
+                left = offsets[child] + bounds.Left;
+            }
+            else
+            {
+                offsets[child] = right + 14 - bounds.Left;
+                right = offsets[child] + bounds.Right;
+            }
+        }
+        return (left, right);
+    }
+
+    var bounds = Measure(rootKey);
+    var versionsByKey = Model.Versions.ToDictionary(version => version.Key);
+    var positions = new Dictionary<string, (int X, int Rise, int BuildId, bool Major, string? Parent)>();
+    void Place(string key, int x, int rise)
+    {
+        positions.Add(key, (x, rise, versionsByKey[key].BuildId, firstVersions.Contains(key), parents.GetValueOrDefault(key)));
+        foreach (var child in children[key])
+            Place(child, x + offsets[child], rise + 106);
+    }
+    Place(rootKey, 0, 0);
+
+    var center = Math.Max(215, Math.Max(-bounds.Left, bounds.Right) + 20);
+    var graphWidth = 2 * center;
+    var graphHeight = positions.Values.Max(p => p.Rise) + 145;
+    int Y(int rise) => graphHeight - 78 - rise;
+    string Ink(int id) => colors[id];
+}
+<link rel="stylesheet" href="~/css/build-history.css" asp-append-version="true" />
+<script src="~/js/build-history-tree.js" asp-append-version="true" defer></script>
+<section class="lineage" data-lineage data-history="@Url.Action("History", new { id = root })">
+    <svg class="lineage-board" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+            <pattern id="board-vias" width="28" height="28" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1" fill="#34464a"/>
+            </pattern>
+        </defs>
+        <rect width="1600" height="900" fill="url(#board-vias)" opacity=".43"/>
+        <g class="board-traces">
+            <path id="board-trace-0" d="M0 160H220L282 98H476L536 38H686"/>
+            <path d="M0 185H238L300 123H494L554 63H730"/>
+            <path d="M0 280H118L158 240H307L363 184H468"/>
+            <path id="board-trace-3" d="M0 306H154L194 266H325L381 210H500"/>
+            <path d="M0 460H188L259 389H418L456 351H536"/>
+            <path d="M0 485H207L278 414H434L477 371H490"/>
+            <path id="board-trace-6" d="M0 622H80L206 496H345L372 469H449"/>
+            <path d="M0 682H110L250 542H315L360 497H396"/>
+            <path d="M0 810H192L261 741H498L568 671H654"/>
+            <path id="board-trace-9" d="M0 849H210L279 780H527L588 719H737"/>
+            <path d="M321 900L394 827H542L606 763H683"/>
+            <path d="M594 900V849L673 770V714"/>
+            <path id="board-trace-12" d="M642 900V875L725 792V751"/>
+            <path d="M767 0V89L710 146V222"/>
+            <path d="M797 0V115L751 161V200"/>
+            <path id="board-trace-15" d="M464 0V34L415 83H337"/>
+            <path d="M1600 85H1441L1386 140H1101L1045 196H998"/>
+            <path d="M1600 112H1460L1405 167H1126L1070 223H1033"/>
+            <path id="board-trace-18" d="M1600 297H1404L1357 250H1180L1137 293H1047"/>
+            <path d="M1600 322H1380L1335 277H1198L1154 321H1112"/>
+            <path d="M1600 451H1491L1423 383H1269L1215 437H1172"/>
+            <path id="board-trace-21" d="M1600 475H1476L1410 409H1282L1236 455H1220"/>
+            <path d="M1600 666H1469L1344 541H1224L1176 493H1103"/>
+            <path d="M1600 700H1450L1325 575H1185L1124 514H1072"/>
+            <path id="board-trace-24" d="M1600 830H1454L1372 748H1133L1081 696H1002"/>
+            <path d="M1600 859H1422L1340 777H1116L1052 713H997"/>
+            <path d="M1255 900L1177 822H1090L1030 762H941"/>
+            <path id="board-trace-27" d="M1041 900V850L951 760V718"/>
+            <path d="M1008 0V83L951 140V193"/>
+            <path d="M1064 0V110L1019 155V169"/>
+        </g>
+        <g class="board-vias">
+
+        </g>
+        <g class="board-signals">
+            <use href="#board-trace-0" style="--delay:-2s;--speed:19s"/>
+            <use href="#board-trace-3" style="--delay:-5s;--speed:22s"/>
+            <use href="#board-trace-6" style="--delay:-8s;--speed:25s"/>
+            <use href="#board-trace-9" style="--delay:-11s;--speed:21s"/>
+            <use href="#board-trace-12" style="--delay:-14s;--speed:24s"/>
+            <use href="#board-trace-15" style="--delay:-17s;--speed:20s"/>
+            <use href="#board-trace-18" style="--delay:-20s;--speed:23s"/>
+            <use href="#board-trace-21" style="--delay:-23s;--speed:19s"/>
+            <use href="#board-trace-24" style="--delay:-26s;--speed:22s"/>
+            <use href="#board-trace-27" style="--delay:-29s;--speed:25s"/>
+        </g>
+    </svg>
+    <div class="lineage-heading">
+        <a asp-action="Details" asp-route-id="@active.BuildId">← В редактор</a>
+
+        <h1>История версий</h1>
+        <p class="lineage-subtitle">@Model.Build.Title</p>
+    </div>
+    <div class="lineage-layout">
+        <section class="lineage-room" aria-label="Дерево версий">
+            
+            <div class="lineage-scroll" data-lineage-scroll tabindex="0" aria-label="Схема версий, прокручивается">
+                <div class="lineage-graph" data-graph-center="@center" style="--graph-width:@(graphWidth)px; --graph-height:@(graphHeight)px">
+                    <svg class="lineage-links" viewBox="0 0 @graphWidth @graphHeight" aria-hidden="true">
+                        @foreach (var p in positions.Values)
+                        {
+                            if (p.Parent == null) continue;
+                            var prev = positions[p.Parent];
+                            var y = Y(p.Rise);
+                            var originY = Y(prev.Rise);
+                            var x = center + p.X;
+                            var originX = center + prev.X;
+                            // All edges interpolate across one level with the same vertical profile.
+                            var elbowX = originX + (x - originX) * 3 / 4;
+                            var d = x == originX ? $"M {x} {originY} V {y}" :
+                                $"M {originX} {originY} L {elbowX} {originY - 48} L {x} {y + 16} V {y}";
+                            var variant = p.Major ? "lineage-link-fork" : "lineage-link-minor";
+                            <path class="lineage-link @variant" d="@d" style="--track:@Ink(p.BuildId)"/>
+                        }
+                    </svg>
+                    @foreach (var v in Model.Versions)
+                    {
+                        var p = positions[v.Key];
+                        
+                        var label = Model.Label(v.BuildId);
+                        <button type="button" class="lineage-node @(p.Major ? "lineage-node-major" : "lineage-node-minor") @(v.BuildId == root ? "lineage-node-root" : "")"
+                                style="--track:@Ink(v.BuildId);--x:@(center + p.X)px;--y:@(Y(p.Rise))px" aria-expanded="false" aria-controls="node-actions"
+                                aria-label="@label, версия @v.Number" title="@label · №@v.Number"
+                                data-delete="@(v.BuildId == root ? null : Url.Action("DeleteBranch", new { id = v.BuildId }))" data-major="@p.Major.ToString().ToLowerInvariant()" data-root="@((v.BuildId == root).ToString().ToLowerInvariant())" data-node="@v.Key" data-build="@v.BuildId" data-number="@v.Number" data-label="@label"
+                                data-date="@v.SavedAt.ToString("dd.MM.yyyy HH:mm") UTC"
+                                data-editor="@Url.Action("Details", new { id = v.BuildId })"
+                                data-fork="@Url.Action("CreateBranch", new { id = v.BuildId })">
+                            <span class="lineage-diode" aria-hidden="true">@(p.Major ? (v.BuildId == root ? "◈" : "✦") : "")</span><span class="lineage-node-text">@(p.Major ? (v.BuildId == root ? "Основная сборка" : label) : $"№{v.Number}")</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <div class="lineage-zoom" role="group" aria-label="Масштаб дерева">
+            <button type="button" data-zoom="out" aria-label="Уменьшить">−</button>
+            <button type="button" data-zoom="in" aria-label="Увеличить">+</button>
+            <button type="button" data-zoom="fit">Вписать</button>
+        </div>
+        <div class="lineage-prompt"><span role="status" data-prompt>Выбери версию на дереве</span><button type="button" data-cancel hidden>Отмена</button></div>
+        <aside id="node-actions" class="node-actions" aria-label="Действия с версией" hidden>
+            <button type="button" class="node-close" aria-label="Закрыть действия" data-close>×</button>
+            <strong data-selected-label></strong>
+            <p class="lineage-date" data-selected-date></p>
+            <div class="node-tools">
+                <button class="button" type="button" data-new>Создать ветку</button>
+                <button class="button" type="button" data-pair>Сравнить</button>
+                <a data-open-editor asp-action="Details" asp-route-id="@active.BuildId">В редактор</a>
+                <button type="button" data-delete-open hidden>Удалить ветку</button>
+            </div>
+            <form method="post" asp-action="CreateBranch" asp-route-id="@active.BuildId" class="lineage-fork" data-fork-form hidden>
+                <input type="hidden" name="number" value="@active.Number"/>
+                <label for="fork-label">Название приватной ветки</label>
+                <div><input id="fork-label" name="label" required maxlength="60" placeholder="Против роботов"/><button class="button" type="submit">Создать</button></div>
+            </form>
+        </aside>
+        <dialog class="lineage-delete" data-delete-dialog aria-labelledby="delete-title">
+            <h2 id="delete-title">Удалить ветку?</h2>
+            <p>Ветка «<strong data-delete-label></strong>», её сборка и история будут удалены. Основная сборка сохранится.</p>
+            <form method="post" asp-action="DeleteBranch" asp-route-id="@root" data-delete-form>
+                <button type="button" data-delete-cancel autofocus>Отмена</button>
+                <button type="submit">Удалить ветку</button>
+            </form>
+        </dialog>
+        <aside class="lineage-console lineage-compare" data-result data-target="@Model.To.Key" hidden="@(!Context.Request.Query.ContainsKey("baseline") || !Context.Request.Query.ContainsKey("target"))" aria-labelledby="diff-title">
+            <button type="button" class="node-close" aria-label="Закрыть сравнение" data-close>×</button>
+            <h2 id="diff-title">Сравнение версий</h2>
+                <p class="lineage-date">№@Model.From.Number (@Model.Label(Model.From.BuildId)) → №@Model.To.Number (@Model.Label(Model.To.BuildId))</p>
+                @if (changes.Count == 0) { <p>Конфигурации совпадают.</p> }
+                else
+                {
+                    <ul class="lineage-changes">
+                        @foreach (var key in changes)
+                        {
+                            <li><strong>@key</strong><s>@(Model.Left.GetValueOrDefault(key) ?? "—")</s><span>→ @(Model.Right.GetValueOrDefault(key) ?? "—")</span></li>
+                        }
+                    </ul>
+                }
+
+        </aside>
+    </div>
+    <details class="lineage-archive">
+        <summary>Сохранённые версии и восстановление</summary>
+        @foreach (var v in Model.Versions.AsEnumerable().Reverse())
+        {
+            <form method="post" asp-action="Restore" asp-route-id="@v.BuildId" class="lineage-archive-row"
+                  data-confirm="Восстановить конфигурацию как новую версию в этой ветке?">
+                <strong>@Model.Label(v.BuildId) · №@v.Number</strong>
+                <time datetime="@v.SavedAt.ToString("O")">@v.SavedAt.ToString("dd.MM.yyyy HH:mm") UTC</time>
+                <input type="hidden" name="number" value="@v.Number"/>
+                <input type="hidden" name="version" value="@Model.Versions.Last(n => n.BuildId == v.BuildId).SavedAt.ToString("O")"/>
+                <button class="button" type="submit">Восстановить</button>
+            </form>
+        }
+    </details>
+</section>

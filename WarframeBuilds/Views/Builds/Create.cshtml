@@ -1,4 +1,52 @@
 @model CreateBuildViewModel
-@{ViewData["Title"]="Новый билд";}<section class="page-heading"><span class="eyebrow">КОНСТРУКТОР / НОВЫЙ БИЛД</span><h1>Начни с основы.</h1><p>Выбери снаряжение. Подбери моды. Найди свою комбинацию.</p></section>
-@await Component.InvokeAsync("BuildUsage")
-<form action="/Builds/Create" method="post" class="panel build-form">@Html.AntiForgeryToken()<partial name="_BuildForm" model="Model"/><button class="button primary">Создать и перейти к модам →</button></form>
+@{ ViewData["Title"] = "Новый билд"; }
+<link rel="stylesheet" href="~/css/create-hangar.css" asp-append-version="true" />
+<section class="create-hangar">
+    <div class="hangar-console">
+        <h1>Новый билд</h1>
+        <details class="hangar-quota">
+            <summary>Лимиты сборок</summary>
+            @await Component.InvokeAsync("BuildUsage")
+        </details>
+        <form action="/Builds/Create" method="post" class="build-form">
+            @Html.AntiForgeryToken()
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="validation" role="alert"></div>
+            }
+            <div class="hangar-fields">
+                <label>Тип снаряжения<select asp-for="Input.TargetType" data-target-type>
+                    <option value="warframe">Варфрейм</option><option value="weapon">Оружие</option>
+                </select></label>
+                <label data-target="warframe">Варфрейм<select asp-for="Input.WarframeId">
+                    <option value="">Выбери варфрейм</option>
+                    @foreach (var frame in Model.Warframes)
+                    {
+                        <option value="@frame.Id">@frame.Name</option>
+                    }
+                </select></label>
+                <label data-target="weapon">Оружие<select asp-for="Input.WeaponId">
+                    <option value="">Выбери оружие</option>
+                    @foreach (var weapon in Model.Weapons)
+                    {
+                        <option value="@weapon.Id">@weapon.Name (@weapon.Category)</option>
+                    }
+                </select></label>
+            </div>
+            <label>Название билда<input asp-for="Input.Title" placeholder="Например, Saryn · Стальной путь" required /></label>
+            <label>Видимость<select asp-for="Input.IsPublic">
+                <option value="false">Приватная · только вы</option><option value="true">Публичная · каталог и ссылка</option>
+            </select></label>
+            <details open="@(!ViewData.ModelState.IsValid)">
+                <summary>Дополнительно</summary>
+                <div class="hangar-settings">
+                    <label>Описание и тактика<textarea asp-for="Input.Description" rows="3"></textarea></label>
+                    <label>Количество форм<input asp-for="Input.FormasCount" type="number" min="0" max="100" /></label>
+                    <label data-target="warframe">Способность Гельминта<input asp-for="Input.HelminthAbility" /></label>
+                    <label class="check"><input asp-for="Input.HasReactor" /> Реактор / катализатор Орокин (двойная вместимость)</label>
+                </div>
+            </details>
+            <button class="button primary">Создать и перейти к модам</button>
+        </form>
+    </div>
+</section>

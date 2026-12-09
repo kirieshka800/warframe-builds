@@ -51,6 +51,11 @@ public partial class BuildsController
         if (build == null) return NotFound();
         if (!Owns(build)) return Forbid();
         if (!ModelState.IsValid || input?.Slots == null || input.Slots.Any(slot => slot == null)) return BadRequest("Некорректный черновик.");
+        return await ApplyDraft(build, input);
+    }
+
+    private async Task<IActionResult> ApplyDraft(Build build, DraftRequest input)
+    {
         if (input.Version != build.UpdatedAt)
             return Conflict("Билд изменился в другой вкладке. Обновите страницу.");
 
@@ -121,12 +126,13 @@ public partial class BuildsController
             build.ArcaneTwo = input.Arcanes[1];
         }
         var now = DateTime.UtcNow;
-        build.UpdatedAt = now.AddTicks(-(now.Ticks % 10));
+        build.UpdatedAt = new DateTime(Math.Max(now.Ticks - now.Ticks % 10, build.UpdatedAt.Ticks + 10), DateTimeKind.Utc);
         try
         {
             await db.SaveChangesAsync();
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DbUpdateException error) when (error is DbUpdateConcurrencyException ||
+            error.InnerException is Npgsql.PostgresException { SqlState: "23505" })
         {
             return Conflict("Билд изменился в другой вкладке. Обновите страницу.");
         }

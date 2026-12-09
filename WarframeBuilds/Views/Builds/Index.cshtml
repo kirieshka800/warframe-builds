@@ -1,17 +1,148 @@
 @model BuildCatalogViewModel
-@{ViewData["Title"]="Билды сообщества";}<section class="page-heading heading-row"><div><span class="eyebrow">МАСТЕРСКАЯ СООБЩЕСТВА</span><h1>Каталог билдов</h1><p>Варфреймы и оружие. Идеи для твоего следующего выхода.</p></div><a class="button primary" href="/Builds/Create">＋ Создать билд</a></section>
-@if (Model.Mine)
-{
-    @await Component.InvokeAsync("BuildUsage")
+@{
+    ViewData["Title"] = "Билды сообщества";
 }
-@if(Model.CanResetDailyLimits)
-{
-    <a class="button" asp-action="Moderation">Модерация и статистика</a>
-    <form action="/Builds/ResetDailyLimits" method="post" data-confirm="Сбросить дневные лимиты для всех пользователей?">
-        @Html.AntiForgeryToken()
-        <button class="button">Сбросить дневные лимиты</button>
+
+<link rel="stylesheet" href="~/css/build-catalog.css" asp-append-version="true" />
+<div class="build-catalog">
+    <header class="build-catalog-heading">
+        <div>
+            <h1>Каталог билдов</h1>
+            <p>Публичные сборки сообщества для варфреймов и оружия.</p>
+        </div>
+        <a class="button primary" href="/Builds/Create">Создать билд <span aria-hidden="true">↗</span></a>
+    </header>
+
+    @if (Model.Mine)
+    {
+        @await Component.InvokeAsync("BuildUsage")
+    }
+    @if (Model.CanResetDailyLimits)
+    {
+        <div class="build-catalog-moderation actions">
+            <a class="button" asp-action="Moderation">Модерация и статистика</a>
+            <form action="/Builds/ResetDailyLimits" method="post" data-confirm="Сбросить дневные лимиты для всех пользователей?">
+                @Html.AntiForgeryToken()
+                <button class="button">Сбросить дневные лимиты</button>
+            </form>
+        </div>
+    }
+
+    <form class="build-catalog-filters" method="get" role="search">
+        @if (Model.TargetId.HasValue)
+        {
+            <input type="hidden" name="targetId" value="@Model.TargetId" />
+        }
+        <label>
+            Поиск билдов
+            <input type="search" name="search" value="@Model.Search" placeholder="Название, автор или снаряжение" />
+        </label>
+        <label>
+            Снаряжение
+            <select name="kind" onchange="this.form.querySelector('input[name=targetId]')?.remove()">
+                <option value="">Всё снаряжение</option>
+                <option value="warframe" selected="@(Model.Kind == "warframe")">Варфреймы</option>
+                <option value="weapon" selected="@(Model.Kind == "weapon")">Оружие</option>
+            </select>
+        </label>
+        <label>
+            Сортировка
+            <select name="sort">
+                <option value="updated" selected="@(Model.Sort == "updated")">Недавно обновлённые</option>
+                <option value="new" selected="@(Model.Sort == "new")">Новые</option>
+                <option value="forms" selected="@(Model.Sort == "forms")">Меньше форм</option>
+            </select>
+        </label>
+        <label class="check">
+            <input type="checkbox" name="mine" value="true" checked="@Model.Mine" onchange="this.form.requestSubmit()" />
+            Мои билды
+        </label>
+        <button class="button" type="submit">Найти <span aria-hidden="true">→</span></button>
     </form>
-}
-<form class="filter-bar" method="get">
-@if(Model.TargetId.HasValue){<input type="hidden" name="targetId" value="@Model.TargetId"/>}
-<input name="search" value="@Model.Search" placeholder="Поиск по названию или снаряжению" aria-label="Поиск билдов"/><select name="kind" onchange="this.form.querySelector('input[name=targetId]')?.remove()" aria-label="Тип"><option value="">Всё снаряжение</option><option value="warframe" selected="@(Model.Kind=="warframe")">Варфреймы</option><option value="weapon" selected="@(Model.Kind=="weapon")">Оружие</option></select><select name="sort" aria-label="Сортировка"><option value="updated" selected="@(Model.Sort=="updated")">Недавно обновлённые</option><option value="new" selected="@(Model.Sort=="new")">Новые</option><option value="forms" selected="@(Model.Sort=="forms")">Меньше форм</option></select><label class="check"><input type="checkbox" name="mine" value="true" checked="@Model.Mine" onchange="this.form.requestSubmit()"/> Мои билды</label><button class="button">Найти →</button></form>@if(Model.TargetId.HasValue){<p><a asp-action="Index" asp-route-kind="@Model.Kind" asp-route-sort="@Model.Sort" asp-route-search="@Model.Search" asp-route-mine="@Model.Mine">Сбросить фильтр снаряжения</a></p>}<p class="muted">@(Model.Mine ? "Мои билды" : "Публичные билды") · Найдено: @Model.Total</p><div class="card-grid">@foreach(var build in Model.Builds){<a class="build-card" href="/Builds/Details/@build.Id"><div class="card-top"><span class="tag">@(build.IsWeapon?"ОРУЖИЕ":"ВАРФРЕЙМ")</span><span>↗</span></div><div class="build-glyph">@{var image=build.Weapon?.ImageName ?? build.Warframe?.ImageName;}@if(!string.IsNullOrWhiteSpace(image)){<img src="https://cdn.warframestat.us/img/@image" alt="" loading="lazy" data-equipment-image/>}else{<span>◈</span>}</div><span class="eyebrow">@build.TargetName</span><h3>@build.Title</h3>@if(Model.Mine){<span class="tag">@(build.IsPublic ? "Публичная" : "Приватная")</span>}<p class="clamp">@build.Description</p><div class="card-bottom"><span>@build.AuthorName</span><span>@build.FormasCount ФОРМ</span></div></a>}</div>@if(!Model.Builds.Any()){<div class="empty"><h2>@(Model.Mine ? "У этого профиля нет сборок по выбранным фильтрам" : "Пока нет подходящих билдов")</h2><p>Измени фильтры или создай первый.</p><a class="button" href="/Builds/Create">Начать сборку →</a></div>}<div class="pagination">@if(Model.Page>1){<a asp-action="Index" asp-route-search="@Model.Search" asp-route-kind="@Model.Kind" asp-route-mine="@Model.Mine" asp-route-sort="@Model.Sort" asp-route-targetId="@Model.TargetId" asp-route-page="@(Model.Page-1)">← Назад</a>}<span>Страница @Model.Page</span>@if(Model.Page*Model.PageSize<Model.Total){<a asp-action="Index" asp-route-search="@Model.Search" asp-route-kind="@Model.Kind" asp-route-mine="@Model.Mine" asp-route-sort="@Model.Sort" asp-route-targetId="@Model.TargetId" asp-route-page="@(Model.Page+1)">Далее →</a>}</div><details class="panel import"><summary>Импортировать билд из JSON</summary><form action="/Builds/Import" method="post" enctype="multipart/form-data">@Html.AntiForgeryToken()<label>Файл экспорта<input type="file" name="file" accept=".json,application/json" required/></label><button class="button">Импортировать</button></form></details>
+
+    @if (Model.TargetId.HasValue)
+    {
+        <a class="build-catalog-reset" asp-action="Index" asp-route-kind="@Model.Kind" asp-route-sort="@Model.Sort"
+           asp-route-search="@Model.Search" asp-route-mine="@Model.Mine">Сбросить фильтр снаряжения</a>
+    }
+
+    <section class="build-catalog-results" aria-labelledby="build-catalog-results-title">
+        <div class="build-catalog-results-heading">
+            <h2 id="build-catalog-results-title">@(Model.Mine ? "Мои билды" : "Публичные билды")</h2>
+            <p>Найдено: @Model.Total</p>
+        </div>
+
+        @if (Model.Builds.Any())
+        {
+            <div class="build-catalog-grid">
+                @foreach (var build in Model.Builds)
+                {
+                    var image = build.Weapon?.ImageName ?? build.Warframe?.ImageName;
+                    <a class="build-catalog-card" href="/Builds/Details/@build.Id">
+                        <div class="build-catalog-portrait" aria-hidden="true">
+                            @if (!string.IsNullOrWhiteSpace(image))
+                            {
+                                <img src="https://cdn.warframestat.us/img/@image" alt="" loading="lazy" data-equipment-image />
+                            }
+                            else
+                            {
+                                <span>◈</span>
+                            }
+                        </div>
+                        <div class="build-catalog-entry">
+                            <div class="build-catalog-target">
+                                <span>@(build.IsWeapon ? "Оружие" : "Варфрейм")</span>
+                                <strong>@build.TargetName</strong>
+                            </div>
+                            <h3>@build.Title</h3>
+                            @if (Model.Mine)
+                            {
+                                <span class="build-catalog-visibility">@(build.IsPublic ? "Публичная" : "Приватная")</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(build.Description))
+                            {
+                                <p class="clamp">@build.Description</p>
+                            }
+                            <div class="build-catalog-meta">
+                                <span>@build.AuthorName</span>
+                                <span>Форм: @build.FormasCount</span>
+                            </div>
+                        </div>
+                        <span class="build-catalog-arrow" aria-hidden="true">↗</span>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="build-catalog-empty">
+                <h3>@(Model.Mine ? "У этого профиля нет сборок по выбранным фильтрам" : "Пока нет подходящих билдов")</h3>
+                <p>Измените фильтры или создайте билд.</p>
+                <a class="button" href="/Builds/Create">Начать сборку <span aria-hidden="true">→</span></a>
+            </div>
+        }
+
+        <nav class="pagination" aria-label="Страницы каталога">
+            @if (Model.Page > 1)
+            {
+                <a asp-action="Index" asp-route-search="@Model.Search" asp-route-kind="@Model.Kind" asp-route-mine="@Model.Mine"
+                   asp-route-sort="@Model.Sort" asp-route-targetId="@Model.TargetId" asp-route-page="@(Model.Page - 1)">← Назад</a>
+            }
+            <span>Страница @Model.Page</span>
+            @if (Model.Page * Model.PageSize < Model.Total)
+            {
+                <a asp-action="Index" asp-route-search="@Model.Search" asp-route-kind="@Model.Kind" asp-route-mine="@Model.Mine"
+                   asp-route-sort="@Model.Sort" asp-route-targetId="@Model.TargetId" asp-route-page="@(Model.Page + 1)">Далее →</a>
+            }
+        </nav>
+    </section>
+
+    <details class="panel import build-catalog-import">
+        <summary>Импортировать билд из JSON</summary>
+        <form action="/Builds/Import" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <label>Файл экспорта<input type="file" name="file" accept=".json,application/json" required /></label>
+            <button class="button">Импортировать</button>
+        </form>
+    </details>
+</div>

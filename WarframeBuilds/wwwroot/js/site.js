@@ -207,6 +207,14 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
             const rank = document.createElement('p');
             rank.textContent = 'Ранг ' + value.rank;
             content.append(rank);
+            const effects = JSON.parse(card.dataset.modRankEffects || '[]');
+            const description = effects[value.rank] ?? card.dataset.modDescription;
+            if (description?.trim()) {
+                const details = document.createElement('p');
+                details.className = 'mod-description preline';
+                details.textContent = description;
+                content.append(details);
+            }
         }
         slot.classList.toggle('equipped', Boolean(card));
         slot.querySelector('[data-remove-mod]').hidden = !card;
@@ -331,6 +339,9 @@ document.querySelectorAll('[data-busy-form]').forEach(form=>form.addEventListene
                 draft.set(update.index, update);
                 renderSlot(slot, update);
                 renderStats(stats);
+                if (update.modId > 0 && update.modId !== previous.modId) {
+                    board.dispatchEvent(new CustomEvent("workbench:mod-installed", { detail: { slot } }));
+                }
                 changed = true;
                 message.textContent = stats.usedCapacity > stats.capacity
                     ? 'Перегрузка на ' + (stats.usedCapacity - stats.capacity) + '. Освободите вместимость перед сохранением.'
