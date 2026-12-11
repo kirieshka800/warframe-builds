@@ -1,0 +1,10 @@
+@model ReportForm
+<details class="panel content-report">
+    <summary>Пожаловаться</summary>
+    <form asp-controller="Reports" asp-action="Submit" method="post">
+        <input type="hidden" name="kind" value="@Model.Kind" />
+        <input type="hidden" name="id" value="@Model.Id" />
+        <label>Причина жалобы<textarea name="reason" maxlength="500" rows="3" required></textarea></label>
+        <button class="button" type="submit">Отправить жалобу</button>
+    </form>
+</details>

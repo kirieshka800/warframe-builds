@@ -534,7 +534,8 @@ body:has(.build-workbench) .editor-heading .actions .button { min-height: 42px; 
 }
 
 /* Only installed mods in the owner's editor get full-card artwork. */
-.build-workbench [data-drop-slot].equipped:has(> .workbench-slot-face .installed-mod-image) {
+.build-workbench [data-drop-slot].equipped:has(> .workbench-slot-face .installed-mod-image),
+.build-workbench-reader [data-drop-slot].equipped:has(> .slot-content > .installed-mod-image) {
     position: relative;
     isolation: isolate;
 }
@@ -560,7 +561,8 @@ body:has(.build-workbench) .editor-heading .actions .button { min-height: 42px; 
     object-position: center 38%;
     pointer-events: none;
 }
-.build-workbench [data-drop-slot].equipped:has(> .workbench-slot-face:not(.workbench-polarity-open) .installed-mod-image)::before {
+.build-workbench [data-drop-slot].equipped:has(> .workbench-slot-face:not(.workbench-polarity-open) .installed-mod-image)::before,
+.build-workbench-reader [data-drop-slot].equipped:has(> .slot-content > .installed-mod-image)::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -634,4 +636,46 @@ body:has(.build-workbench) .editor-heading .actions .button { min-height: 42px; 
 @keyframes workbench-craft-orbit {
     from { offset-distance: var(--phase); }
     to { offset-distance: calc(var(--phase) + 100%); }
+}
+
+.workbench-orbit-static::after,
+.workbench-orbit-static :is(.workbench-orbit-stars, .workbench-orbit-planet, .workbench-orbiter),
+.workbench-orbit-static .workbench-orbit-planet::before,
+.workbench-orbit-static .workbench-orbit-planet::after {
+    animation: none;
+}
+
+.build-workbench-reader .slot-heading [data-slot-polarity] {
+    color: var(--bench-muted);
+    font-size: .75rem;
+    overflow-wrap: anywhere;
+}
+.build-workbench-reader .slot-content { cursor: default; overflow-wrap: anywhere; }
+.build-workbench-reader .slot-content h3 { margin-top: 6px; }
+.build-workbench-reader .slot-content h3 + p:not(.mod-description) {
+    margin: 4px 0;
+    color: #f0c894;
+    font-variant-numeric: tabular-nums;
+}
+main:has(.build-workbench-reader) :is(.comments, .content-report) {
+    background: #171b21;
+    border-color: #3a424c;
+}
+main:has(.build-workbench-reader) .content-report summary { cursor: pointer; min-height: 44px; }
+
+.build-workbench-reader [data-drop-slot].equipped > .slot-content > .installed-mod-image,
+.build-workbench-reader [data-drop-slot].equipped::before {
+    border-radius: inherit;
+}
+body:has(.build-workbench-reader) > .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    background: #101620;
+    box-shadow: 0 6px 20px #0005;
+}
+body:has(.build-workbench-reader) #comments { scroll-margin-top: 85px; }
+@media (max-width: 760px) {
+    .build-workbench-reader .workbench-capacity { position: static; }
+    body:has(.build-workbench-reader) #comments { scroll-margin-top: 132px; }
 }

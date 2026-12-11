@@ -1,0 +1,78 @@
+.auth-profile {
+    --profile-surface: #151b23;
+    --profile-line: #3a424c;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    width: min(100%, 990px);
+    margin: clamp(24px, 5vw, 76px) auto;
+    border: 1px solid var(--profile-line);
+    border-radius: 8px;
+    background: var(--profile-surface);
+    box-shadow: 0 24px 60px #0005;
+}
+.auth-profile-intro {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+    padding: clamp(22px, 4vw, 50px);
+    border-radius: 7px 0 0 7px;
+    border-right: 1px solid #6e503d;
+    background:
+        linear-gradient(0deg, #0d111afc 2%, #141821f2 26%, transparent 85%),
+        radial-gradient(ellipse at 30% 25%, #c1854d38, transparent 62%),
+        url("workbench-deep-field.svg") 29% center / cover no-repeat,
+        #0d111a;
+}
+.auth-profile-intro h1 {
+    margin: 0;
+    font-size: clamp(37px, 5vw, 73px);
+    line-height: .96;
+    letter-spacing: -.055em;
+    color: #f8f2e7;
+}
+.auth-profile-intro p,
+.auth-profile-options p { margin: 9px 0 0; color: #b7c0cb; }
+.auth-profile-intro p { max-width: 26ch; font-size: 15px; }
+.auth-profile-options {
+    min-width: 0;
+    padding: clamp(18px, 3.2vw, 38px);
+}
+.auth-profile-options h2 {
+    margin: 0;
+    font-size: clamp(19px, 2.2vw, 25px);
+    line-height: 1.2;
+}
+.auth-profile-options .button {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+}
+.auth-profile-local {
+    margin-top: 22px;
+    padding-top: 21px;
+    border-top: 1px solid var(--profile-line);
+}
+.auth-profile-local form { margin-top: 10px; }
+.auth-profile-local input {
+    min-height: 44px;
+    min-width: 0;
+    background: #0e131b;
+    border-color: var(--profile-line);
+}
+.auth-profile-local .auth-profile-help { font-size: 13px; line-height: 1.48; }
+.auth-profile :focus-visible { outline: 2px solid #f6be69; outline-offset: 3px; }
+@media (max-width: 650px) {
+    .auth-profile { grid-template-columns: minmax(0, 1fr); }
+    .auth-profile-intro {
+        border-right: 0;
+        border-bottom: 1px solid #6e503d;
+        border-radius: 7px 7px 0 0;
+        background-position: center, center, center 35%;
+    }
+    .auth-profile-break { display: none; }
+}

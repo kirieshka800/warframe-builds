@@ -1,2 +1,87 @@
 @model IEnumerable<Guide>
-@{ViewData["Title"]="Гайды";}<section class="page-heading heading-row"><div><span class="eyebrow">ЗНАНИЯ СООБЩЕСТВА</span><h1>Стань сильнее с каждым вылетом.</h1><p>Механики, тактики и находки других Тэнно.</p></div>@if(User.Identity?.IsAuthenticated==true){<a class="button primary" href="/Guides/Create">Написать гайд ↗</a>}</section><div class="card-grid">@foreach(var x in Model){<a class="build-card guide-card" href="/Guides/Details/@x.Id"><span class="tag">@x.Category</span><div class="build-glyph">≡</div><h2>@x.Title</h2><p>@x.Description</p><div class="card-bottom"><span>@x.Author</span><span>@x.ReadTime →</span></div></a>}</div>@if(!Model.Any()){<div class="empty"><h2>Здесь начинается база знаний</h2><p>Поделись первым гайдом с сообществом.</p></div>}
+@{
+    ViewData["Title"] = "Гайды";
+    var guides = Model.ToList();
+    var featured = guides.FirstOrDefault(guide => guide.IsFeatured);
+    var categories = (IReadOnlyList<string>)ViewBag.Categories;
+    string? category = ViewBag.Category;
+    string? search = ViewBag.Search;
+}
+<link rel="stylesheet" href="~/css/tenno-archive.css" asp-append-version="true" />
+<div class="tenno-archive guide-library">
+    <nav class="archive-tabs" aria-label="Архив Тэнно">
+        <a href="/Builds">Билды</a>
+        <a href="/Guides" aria-current="page">Гайды</a>
+    </nav>
+    <header class="archive-heading archive-heading-guides">
+        <div class="archive-heading-copy"><h1>Библиотека гайдов</h1><p>Механики, тактики и находки сообщества.</p></div>
+        <a class="button primary" href="/Guides/Create">Написать гайд <span aria-hidden="true">↗</span></a>
+    </header>
+    <form action="/Guides" method="get" class="library-search" role="search">
+        @if (!string.IsNullOrWhiteSpace(category))
+        {
+            <input type="hidden" name="category" value="@category" />
+        }
+        <label>Поиск гайдов<input type="search" name="search" value="@search" placeholder="Название или описание" /></label>
+        <button class="button">Найти</button>
+    </form>
+    <div class="archive-layout">
+        <aside class="archive-rail">
+            <h2>Категории</h2>
+            <nav class="archive-categories" aria-label="Категории гайдов">
+                <a asp-action="Index" asp-route-search="@search" aria-current="@(string.IsNullOrEmpty(category) ? "page" : null)">Все гайды</a>
+                @foreach (var item in categories)
+                {
+                    <a asp-action="Index" asp-route-category="@item" asp-route-search="@search" data-guide-category
+                       aria-current="@(item == category ? "page" : null)">@item</a>
+                }
+            </nav>
+        </aside>
+        <section class="guide-results" aria-labelledby="guides-heading">
+            <div class="archive-results-heading">
+                <h2 id="guides-heading">@(string.IsNullOrWhiteSpace(category) ? "Все гайды" : category)</h2>
+                <span>Найдено: @guides.Count</span>
+            </div>
+            @if (guides.Count == 0)
+            {
+                <div class="archive-empty">
+                    <h3>Гайды не найдены</h3>
+                    <p>Попробуйте другой запрос или выберите раздел.</p>
+                    <a class="button" href="/Guides">Ко всем гайдам</a>
+                </div>
+            }
+            else
+            {
+                @if (featured is not null)
+                {
+                    <a class="library-guide library-guide-featured" href="/Guides/Details/@featured.Id">
+                        <div class="archive-guide-content">
+                            <div class="archive-guide-index"><span>@featured.Category</span><span>Рекомендовано</span></div>
+                            <h3>@featured.Title</h3>
+                            <p class="clamp">@featured.Description</p>
+                            <div class="archive-guide-meta"><span>@featured.Author</span><span>@featured.ReadTime</span></div>
+                        </div>
+                        <span class="archive-arrow" aria-hidden="true">↗</span>
+                    </a>
+                }
+                <div class="archive-guide-list">
+                    @foreach (var guide in guides.Where(guide => guide != featured))
+                    {
+                        <a class="library-guide" href="/Guides/Details/@guide.Id">
+                            <div class="archive-guide-index">
+                                <span>@guide.Category</span>
+                                @if (guide.IsFeatured) { <span>Рекомендовано</span> }
+                            </div>
+                            <div class="archive-guide-content">
+                                <h3>@guide.Title</h3>
+                                <p class="clamp">@guide.Description</p>
+                                <div class="archive-guide-meta"><span>@guide.Author</span><span>@guide.ReadTime</span></div>
+                            </div>
+                            <span class="archive-arrow" aria-hidden="true">↗</span>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</div>

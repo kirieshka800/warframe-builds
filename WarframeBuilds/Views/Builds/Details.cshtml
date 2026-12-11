@@ -25,31 +25,18 @@
 }
 
 @{ViewData["Title"]=Model.Build.Title;var b=Model.Build;var s=Model.Stats;var arcanes=ArcaneCatalog.For(b).ToArray();}
-@if (Model.IsOwner)
-{
-    <link rel="stylesheet" href="~/css/build-workbench.css" asp-append-version="true" />
-    <div class="workbench-orbit" aria-hidden="true">
-        <div class="workbench-orbit-stars"></div>
-        <div class="workbench-planet-system">
-            <div class="workbench-orbit-planet"></div>
-            <span class="workbench-orbiter workbench-orbiter-relay"></span>
-            <span class="workbench-orbiter workbench-orbiter-probe"></span>
-        </div>
-    </div>
-}
+<link rel="stylesheet" href="~/css/build-workbench.css" asp-append-version="true" />
+<partial name="_BuildOrbit" model="@(!Model.IsOwner)" />
 <section class="page-heading editor-heading"><div class="breadcrumbs"><a href="/Builds">Билды</a> / <a asp-action="Index" asp-route-kind="@(b.IsWeapon ? "weapon" : "warframe")" asp-route-targetId="@(b.WeaponId ?? b.WarframeId)">@b.TargetName</a></div><span class="eyebrow">@(b.IsWeapon?"ОРУЖИЕ":"ВАРФРЕЙМ") / @b.TargetName</span><h1>@b.Title</h1><span class="tag">@(b.IsPublic ? "Публичная" : "Приватная")</span><p>@b.AuthorName · <span data-build-formas>@b.FormasCount</span> форм · @(b.HasReactor?"Установлен реактор / катализатор":"Без реактора / катализатора")</p><div class="actions">@if(b.IsPublic){<button class="button" data-copy-url>Скопировать ссылку ↗</button>}<a class="button subtle" href="/Builds/Export/@b.Id">Экспорт JSON ↓</a>@if(User.Identity?.IsAuthenticated==true){<form method="post" action="/Builds/Duplicate/@b.Id">@Html.AntiForgeryToken()<button class="button">Создать копию</button></form>}@if(Model.IsOwner){<a class="button" asp-action="History" asp-route-id="@b.Id">История</a><a class="button" href="/Builds/Edit/@b.Id">Настройки</a>}@if(Model.CanDelete){<form method="post" action="/Builds/Delete/@b.Id" data-confirm="Удалить этот билд?">@Html.AntiForgeryToken()<button class="button danger">Удалить</button></form>}</div></section>
 @if(Model.SimilarBuildId is int similarId)
 {
     <p class="notice">У вас уже есть сборка с такой конфигурацией. <a asp-action="Details" asp-route-id="@similarId">Открыть совпадающую сборку</a></p>
 }
-<div class="editor-layout build-workspace @(Model.IsOwner ? "build-workbench" : "")" data-draft-url="@Url.Action("Draft", new { id = b.Id })" data-plan-url="@Url.Action("EditorPlan", new { id = b.Id })" data-build-version="@b.UpdatedAt.ToUniversalTime().ToString("O")">
-@if (Model.IsOwner)
-{
+<div class="editor-layout build-workspace build-workbench @(Model.IsOwner ? "" : "build-workbench-reader")" data-draft-url="@(Model.IsOwner ? Url.Action("Draft", new { id = b.Id }) : null)" data-plan-url="@(Model.IsOwner ? Url.Action("EditorPlan", new { id = b.Id }) : null)" data-build-version="@(Model.IsOwner ? b.UpdatedAt.ToUniversalTime().ToString("O") : null)">
     <div class="workbench-capacity" role="status" aria-atomic="true">
         <span>Вместимость</span>
         <strong class="@(s.UsedCapacity > s.Capacity ? "over-capacity" : "")">@s.UsedCapacity / @s.Capacity</strong>
     </div>
-}
 <section><div class="section-title"><h2>Конфигурация модов</h2><span class="tag">@(Model.IsOwner?"РЕДАКТИРОВАНИЕ":"ПРОСМОТР")</span></div>@if(Model.IsOwner)
 {
     <section class="editor-toolbar" aria-label="Действия редактора">
@@ -113,7 +100,7 @@
              data-testid="@(special ? "special-mod-slots" : "mod-slots")">
             @foreach (var index in validSlots.Where(index => (index >= 8) == special))
             {
-                var slot=b.BuildMods.FirstOrDefault(x=>x.SlotIndex==index);var mod=slot?.Mod;var slotName=index==8?(b.IsWeapon?"Стойка":"Аура"):index==9?"Эксилус":$"Слот {index+1}";<article data-drop-slot data-slot-index="@index" class="slot @(mod!=null?"equipped":"")" data-testid="mod-slot-@index"><div class="slot-heading"><span>@slotName</span><span data-slot-polarity>@(slot?.SlotPolarity??"None")</span></div><div class="slot-content" data-slot-content role="@(Model.IsOwner ? "button" : null)" tabindex="@(Model.IsOwner ? "0" : null)" aria-label="@(Model.IsOwner ? slotName : null)">@if(!string.IsNullOrWhiteSpace(mod?.ImageName)){<img class="installed-mod-image" src="https://cdn.warframestat.us/img/@mod.ImageName" alt="" loading="lazy" data-equipment-image/>}else{<span class="mod-symbol">@(mod!=null?"◈":"＋")</span>}<h3>@(mod?.Name??"Свободный слот")</h3>@if(mod!=null){<p>Ранг @slot!.CurrentRank / @mod.MaxRank · @BuildCalculator.ModCost(mod,slot.CurrentRank,slot.SlotPolarity,index==8) вмест.</p>var description = RankEffects(mod).ElementAtOrDefault(slot.CurrentRank) ?? mod.Description;if(!string.IsNullOrWhiteSpace(description)){<p class="mod-description preline">@description</p>}}</div>@if(Model.IsOwner){<div class="slot-controls"><form action="/Builds/AddMod" method="post" class="mod-picker">@Html.AntiForgeryToken()<input type="hidden" name="buildId" value="@b.Id"/><input type="hidden" name="slotIndex" value="@index"/><label hidden>Поиск мода<input type="search" data-mod-search placeholder="Название мода…"/></label><label hidden>Мод<select name="modId" data-mod-select><option value="0" data-max-rank="0">— Удалить / пусто —</option>@foreach(var m in Model.Mods.Where(m=>ModCompatibility.CanEquip(b,m,index))){<option value="@m.Id" data-max-rank="@m.MaxRank" selected="@(mod?.Id==m.Id)">@m.Name · @m.Polarity · @m.BaseDrain</option>}</select></label><label>Ранг<select name="currentRank" data-rank data-current="@(slot?.CurrentRank??0)">@for(var r=0;r<=(mod?.MaxRank??0);r++){<option value="@r" selected="@(slot?.CurrentRank==r)">@r</option>}</select></label><button type="button" class="slot-remove" data-remove-mod aria-label="Снять мод" title="Снять мод" hidden="@(mod == null)">×</button></form><form action="/Builds/SetSlotPolarity" method="post">@Html.AntiForgeryToken()<input type="hidden" name="buildId" value="@b.Id"/><input type="hidden" name="slotIndex" value="@index"/><label>Полярность<select name="polarity">@foreach(var pol in ModCompatibility.Polarities.Where(p=>p!="Universal" || index==8)){<option selected="@((slot?.SlotPolarity??"None")==pol)">@pol</option>}</select></label></form></div>}</article>}
+                var slot=b.BuildMods.FirstOrDefault(x=>x.SlotIndex==index);var mod=slot?.Mod;var slotName=index==8?(b.IsWeapon?"Стойка":"Аура"):index==9?"Эксилус":$"Слот {index+1}";<article data-drop-slot data-slot-index="@index" class="slot @(mod!=null?"equipped":"")" data-testid="mod-slot-@index"><div class="slot-heading"><span>@slotName</span><span data-slot-polarity>@(Model.IsOwner ? slot?.SlotPolarity ?? "None" : slot?.SlotPolarity is null or "None" ? "Без знака" : slot.SlotPolarity)</span></div><div class="slot-content" data-slot-content role="@(Model.IsOwner ? "button" : null)" tabindex="@(Model.IsOwner ? "0" : null)" aria-label="@(Model.IsOwner ? slotName : null)">@if(!string.IsNullOrWhiteSpace(mod?.ImageName)){<img class="installed-mod-image" src="https://cdn.warframestat.us/img/@mod.ImageName" alt="" loading="lazy" data-equipment-image/>}else{<span class="mod-symbol">@(mod!=null?"◈":Model.IsOwner?"＋":"·")</span>}<h3>@(mod?.Name??"Свободный слот")</h3>@if(mod!=null){<p>Ранг @slot!.CurrentRank / @mod.MaxRank · @BuildCalculator.ModCost(mod,slot.CurrentRank,slot.SlotPolarity,index==8) вмест.</p>var description = RankEffects(mod).ElementAtOrDefault(slot.CurrentRank) ?? mod.Description;if(!string.IsNullOrWhiteSpace(description)){<p class="mod-description preline">@description</p>}}</div>@if(Model.IsOwner){<div class="slot-controls"><form action="/Builds/AddMod" method="post" class="mod-picker">@Html.AntiForgeryToken()<input type="hidden" name="buildId" value="@b.Id"/><input type="hidden" name="slotIndex" value="@index"/><label hidden>Поиск мода<input type="search" data-mod-search placeholder="Название мода…"/></label><label hidden>Мод<select name="modId" data-mod-select><option value="0" data-max-rank="0">— Удалить / пусто —</option>@foreach(var m in Model.Mods.Where(m=>ModCompatibility.CanEquip(b,m,index))){<option value="@m.Id" data-max-rank="@m.MaxRank" selected="@(mod?.Id==m.Id)">@m.Name · @m.Polarity · @m.BaseDrain</option>}</select></label><label>Ранг<select name="currentRank" data-rank data-current="@(slot?.CurrentRank??0)">@for(var r=0;r<=(mod?.MaxRank??0);r++){<option value="@r" selected="@(slot?.CurrentRank==r)">@r</option>}</select></label><button type="button" class="slot-remove" data-remove-mod aria-label="Снять мод" title="Снять мод" hidden="@(mod == null)">×</button></form><form action="/Builds/SetSlotPolarity" method="post">@Html.AntiForgeryToken()<input type="hidden" name="buildId" value="@b.Id"/><input type="hidden" name="slotIndex" value="@index"/><label>Полярность<select name="polarity">@foreach(var pol in ModCompatibility.Polarities.Where(p=>p!="Universal" || index==8)){<option selected="@((slot?.SlotPolarity??"None")==pol)">@pol</option>}</select></label></form></div>}</article>}
         </div>
     </section>
 }
@@ -174,6 +161,11 @@
 </section>
 
 @if (Model.CanDelete && !Model.IsOwner && !string.IsNullOrEmpty(Model.Build.UserId)) { <a class="button" asp-action="Moderation" asp-route-profileId="@Model.Build.UserId">Модерация профиля автора</a> }
+
+@if (b.IsPublic && !Model.IsOwner && User.Identity?.IsAuthenticated == true)
+{
+    <partial name="_ContentReport" model='new ReportForm("build", b.Id)' />
+}
 
 @section Scripts {
     @if (Model.IsOwner)

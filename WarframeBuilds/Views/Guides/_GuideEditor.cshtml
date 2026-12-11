@@ -1,0 +1,53 @@
+@model Guide
+@{
+    var editing = ViewData["GuideEditing"] is true;
+    var title = ViewData["Title"] as string;
+}
+<link rel="stylesheet" href="~/css/tenno-archive.css" asp-append-version="true" />
+<section class="tenno-archive guide-library guide-document" aria-labelledby="guide-editor-title">
+    <header class="archive-heading archive-heading-guides guide-page-heading">
+        <div class="archive-heading-copy">
+            <nav class="guide-breadcrumbs" aria-label="Путь к гайду">
+                <a asp-action="Index">Гайды</a>
+                @if (editing)
+                {
+                    <span aria-hidden="true">/</span>
+                    <a asp-action="Details" asp-route-id="@Model.Id">Читать гайд</a>
+                }
+            </nav>
+            <h1 id="guide-editor-title">@title</h1>
+        </div>
+    </header>
+    <form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@(editing ? Model.Id : (int?)null)" method="post" class="guide-editor-form">
+        <input type="hidden" asp-for="Id" />
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All" class="validation" role="alert"></div>
+        }
+        <div class="guide-editor-layout">
+            <section class="guide-editor-panel guide-editor-fields" aria-labelledby="guide-fields-heading">
+                <h2 id="guide-fields-heading">О гайде</h2>
+                <label>Название<input asp-for="Title" required maxlength="150" /></label>
+                <label>Категория<input asp-for="Category" required maxlength="60" /></label>
+                <label>Краткое описание<textarea asp-for="Description" required maxlength="1000" rows="4"></textarea></label>
+            </section>
+            <section class="guide-editor-panel" aria-labelledby="guide-content-heading">
+                <h2 id="guide-content-heading">Текст гайда</h2>
+                <p id="guide-content-help" class="guide-editor-help">Текст публикуется с пробелами и переносами строк. Разделяй мысли абзацами.</p>
+                <textarea asp-for="Content" aria-labelledby="guide-content-heading" aria-describedby="guide-content-help"
+                          required maxlength="40000" rows="17"></textarea>
+            </section>
+        </div>
+        <div class="guide-editor-footer actions">
+            <button class="button primary" type="submit">@(editing ? "Сохранить изменения" : "Опубликовать гайд")</button>
+            @if (editing)
+            {
+                <a class="button subtle" asp-action="Details" asp-route-id="@Model.Id">К гайду</a>
+            }
+            else
+            {
+                <a class="button subtle" asp-action="Index">К списку гайдов</a>
+            }
+        </div>
+    </form>
+</section>

@@ -1,13 +1,18 @@
 @model CreateBuildViewModel
 @{ ViewData["Title"] = "Новый билд"; }
+<link rel="stylesheet" href="~/css/build-workbench.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/create-hangar.css" asp-append-version="true" />
-<section class="create-hangar">
+<partial name="_BuildOrbit" model="@true" />
+<section class="create-hangar" aria-labelledby="create-build-title">
+    <header class="page-heading editor-heading">
+        <div class="breadcrumbs"><a href="/Builds">Билды</a> / Создание</div>
+        <h1 id="create-build-title">Новый билд</h1>
+        <p>Выбери снаряжение и сохрани основу сборки, чтобы перейти к модам.</p>
+    </header>
+    <div class="hangar-layout">
     <div class="hangar-console">
-        <h1>Новый билд</h1>
-        <details class="hangar-quota">
-            <summary>Лимиты сборок</summary>
-            @await Component.InvokeAsync("BuildUsage")
-        </details>
+        <h2>Параметры сборки</h2>
+        @await Component.InvokeAsync("BuildUsage")
         <form action="/Builds/Create" method="post" class="build-form">
             @Html.AntiForgeryToken()
             @if (!ViewData.ModelState.IsValid)
@@ -22,14 +27,14 @@
                     <option value="">Выбери варфрейм</option>
                     @foreach (var frame in Model.Warframes)
                     {
-                        <option value="@frame.Id">@frame.Name</option>
+                        <option value="@frame.Id" data-name="@frame.Name" data-spec="Варфрейм" data-art="@(string.IsNullOrWhiteSpace(frame.ImageName) ? null : Url.RouteUrl("BuildEquipmentArt", new { fileName = frame.ImageName }))">@frame.Name</option>
                     }
                 </select></label>
                 <label data-target="weapon">Оружие<select asp-for="Input.WeaponId">
                     <option value="">Выбери оружие</option>
                     @foreach (var weapon in Model.Weapons)
                     {
-                        <option value="@weapon.Id">@weapon.Name (@weapon.Category)</option>
+                        <option value="@weapon.Id" data-name="@weapon.Name" data-spec="@weapon.Category" data-art="@(string.IsNullOrWhiteSpace(weapon.ImageName) ? null : Url.RouteUrl("BuildEquipmentArt", new { fileName = weapon.ImageName }))">@weapon.Name (@weapon.Category)</option>
                     }
                 </select></label>
             </div>
@@ -49,4 +54,19 @@
             <button class="button primary">Создать и перейти к модам</button>
         </form>
     </div>
+    <figure class="hangar-window">
+        <div class="hangar-stage" aria-hidden="true">
+            <span class="hangar-reticle"></span>
+            <img hidden alt="" decoding="async" />
+        </div>
+        <figcaption aria-live="polite">
+            <span class="eyebrow">СНАРЯЖЕНИЕ</span>
+            <strong>Снаряжение не выбрано</strong>
+            <span class="hangar-spec">Выбери варфрейм или оружие</span>
+        </figcaption>
+    </figure>
+    </div>
 </section>
+@section Scripts {
+    <script src="~/js/create-hangar.js" asp-append-version="true" defer></script>
+}

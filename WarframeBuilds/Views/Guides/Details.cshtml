@@ -1,2 +1,50 @@
 @model Guide
-@{ViewData["Title"]=Model.Title;var owner=Model.UserId==User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value && User.Identity?.IsAuthenticated==true;}<article class="reading"><a class="eyebrow" href="/Guides">← ВСЕ ГАЙДЫ</a><section class="page-heading"><span class="tag">@Model.Category</span><h1>@Model.Title</h1><p>@Model.Description</p><div class="muted">@Model.Author · @Model.ReadTime</div></section><div class="panel preline guide-content">@Model.Content</div>@if(owner){<div class="actions"><a class="button" href="/Guides/Edit/@Model.Id">Редактировать</a><form action="/Guides/Delete/@Model.Id" method="post" data-confirm="Удалить гайд?">@Html.AntiForgeryToken()<button class="button danger">Удалить</button></form></div>}</article>
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    ViewData["Title"] = Model.Title;
+    var authenticated = User.Identity?.IsAuthenticated == true;
+    var owner = ViewBag.IsOwner is true;
+    var moderator = WarframeBuilds.Services.ModerationAccess.CanModerate(User, Configuration);
+}
+<link rel="stylesheet" href="~/css/tenno-archive.css" asp-append-version="true" />
+<div class="tenno-archive guide-library guide-document">
+    <article aria-labelledby="guide-title">
+        <header class="archive-heading archive-heading-guides guide-page-heading">
+            <div class="archive-heading-copy">
+                <nav class="guide-breadcrumbs" aria-label="Путь к гайду">
+                    <a asp-action="Index">Гайды</a>
+                    <span aria-hidden="true">/</span>
+                    <a asp-action="Index" asp-route-category="@Model.Category">@Model.Category</a>
+                </nav>
+                <h1 id="guide-title">@Model.Title</h1>
+                <p>@Model.Description</p>
+                <div class="archive-guide-meta guide-byline">
+                    <span>@Model.Author</span>
+                    <span>@Model.ReadTime</span>
+                </div>
+            </div>
+        </header>
+        <div class="guide-reading-layout">
+            <div class="guide-reading-text preline">@Model.Content</div>
+            @if (owner || moderator || authenticated)
+            {
+                <footer class="guide-reading-actions" aria-label="Действия с гайдом">
+                    @if (owner)
+                    {
+                        <a class="button" asp-action="Edit" asp-route-id="@Model.Id">Редактировать</a>
+                    }
+                    @if (owner || moderator)
+                    {
+                        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Удалить гайд?">
+                            <button class="button danger">Удалить гайд</button>
+                        </form>
+                    }
+                    @if (!owner && authenticated)
+                    {
+                        <partial name="_ContentReport" model='new ReportForm("guide", Model.Id)' />
+                    }
+                </footer>
+            }
+        </div>
+    </article>
+</div>

@@ -1,139 +1,109 @@
-/* Keep the starfield behind the solid planet and the form. */
-body:has(.create-hangar) {
-    isolation: isolate;
-    background: #080c16;
-}
-body:has(.create-hangar)::before,
-body:has(.create-hangar)::after {
-    content: "";
-    position: fixed;
-    pointer-events: none;
-}
-body:has(.create-hangar)::before {
-    inset: -100px -115px;
-    z-index: -2;
-    background:
-        radial-gradient(1.8px 1.8px at 18% 29%, #f5dfb9 55%, transparent) 9px 23px / 263px 221px,
-        radial-gradient(1.35px 1.35px at 72% 54%, #dbe8ff 58%, transparent) 59px 7px / 157px 137px,
-        radial-gradient(1px 1px at 44% 17%, #91addc 60%, transparent) 21px 31px / 111px 107px,
-        radial-gradient(ellipse at 74% 37%, #9a644a4d, transparent 38%),
-        radial-gradient(ellipse at 12% 73%, #273e68, #181f3b 31%, transparent 64%),
-        radial-gradient(ellipse at 87% 24%, #243753, #141c30 44%, #080c16 76%);
-}
-body:has(.create-hangar)::after {
-    z-index: -1;
-    top: 52%;
-    right: clamp(-300px, -11vw, -70px);
-    width: clamp(330px, 53vw, 940px);
-    aspect-ratio: 1;
-    translate: 0 -50%;
-    border-radius: 50%;
-    background:
-        radial-gradient(ellipse at 15% 16%, #829bbc52, transparent 54%),
-        repeating-linear-gradient(159deg, transparent 0 24px, #7a9dce14 43px, transparent 75px),
-        radial-gradient(ellipse at 16% 25%, #374e6d, #162236 45%, #080d17 77%);
-    box-shadow: inset 6px 6px 13px #c1d9ff87, inset 20px 11px 55px #789ac64a, -9px -4px 44px #5a84be60;
-}
-@media (prefers-reduced-motion: no-preference) {
-    body:has(.create-hangar)::before { animation: create-starfield-drift 14s linear infinite alternate; }
-    body:has(.create-hangar)::after { animation: create-planet-drift 26s ease-in-out infinite alternate; }
-}
-@keyframes create-starfield-drift {
-    from { transform: translate(-66px, 30px); }
-    to { transform: translate(72px, -39px); }
-}
-@keyframes create-planet-drift {
-    from { transform: translate(-10px, 7px); }
-    to { transform: translate(24px, -20px); }
-}
+main:has(.create-hangar) { isolation: isolate; }
+
 .create-hangar {
-    --console-cut: clamp(16px, 2vw, 29px);
-    --console-outline: polygon(var(--console-cut) 0, 100% 0, 100% calc(100% - var(--console-cut)),
-        calc(100% - var(--console-cut)) 100%, 0 100%, 0 var(--console-cut));
-    position: relative;
-    isolation: isolate;
-    max-width: 39rem;
-    margin: clamp(24px, 5vw, 72px) auto;
-    filter: drop-shadow(0 20px 34px #03060bb3);
+    --hangar-border: #3a424c;
+    --hangar-surface: #171b21;
+    padding-bottom: 48px;
 }
-.create-hangar::before,
-.create-hangar::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    clip-path: var(--console-outline);
+.create-hangar > .editor-heading { padding-block: clamp(24px, 4vw, 46px) 20px; }
+.create-hangar .editor-heading h1 {
+    margin-top: 8px;
+    font-size: clamp(38px, 5vw, 70px);
+    line-height: 1;
+    letter-spacing: -.045em;
 }
-.create-hangar::before {
-    inset: 0;
-    z-index: -2;
-    background: linear-gradient(147deg, #f8c377 0%, #715837 19%, #32415c 41%, #1c2a3d 71%, #a67d45 100%);
+.create-hangar :focus-visible { outline: 2px solid #f6be69; outline-offset: 3px; }
+.hangar-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(12px, 2vw, 24px);
+    align-items: start;
 }
-.create-hangar::after {
-    inset: 1px;
-    z-index: -1;
-    background:
-        radial-gradient(ellipse at 2% 0, #52391f66, transparent 39%),
-        linear-gradient(152deg, #1a212d, #101722 49%, #101620);
+.hangar-console,
+.hangar-window {
+    min-width: 0;
+    border: 1px solid var(--hangar-border);
+    border-top-color: #7e6043;
+    border-radius: 6px;
+    background: var(--hangar-surface);
 }
-.hangar-console {
-    --console-pad: clamp(22px, 3.2vw, 54px);
-    position: relative;
-    padding: calc(var(--console-pad) + 10px) var(--console-pad) var(--console-pad);
+.hangar-console { padding: clamp(16px, 2.5vw, 30px); }
+.hangar-console h2 { margin: 0 0 10px; }
+.hangar-console .build-form,
+.hangar-settings {
+    display: grid;
+    gap: 14px;
 }
-.hangar-console::before {
-    content: "";
-    position: absolute;
-    inset: 17px var(--console-pad) auto;
-    height: 3px;
-    pointer-events: none;
-    background:
-        linear-gradient(90deg, #f6be69, #a4753f) left center / 43px 2px no-repeat,
-        repeating-linear-gradient(90deg, #c99e63 0 8px, transparent 8px 13px) right center / 34px 3px no-repeat;
-}
-.hangar-console h1 {
-    font-size: clamp(36px, 4vw, 62px);
-    line-height: 1.05;
-    margin: 0 0 20px;
-    letter-spacing: -.042em;
-}
+.hangar-console label { margin: 0; min-width: 0; }
 .hangar-console .build-form :is(select, input:not([type="checkbox"]), textarea) {
-    background-color: #0c131d;
-    border-color: #39475c;
+    min-height: 44px;
+    background: #0e131a;
+    border-color: var(--hangar-border);
 }
-.hangar-console :is(select, input, textarea, summary, button):focus-visible {
-    outline: 2px solid #f6be69;
-    outline-offset: 3px;
+.hangar-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 12px;
 }
-.hangar-console .button.primary {
-    min-height: 46px;
+.hangar-console [hidden],
+.hangar-stage [hidden] { display: none; }
+.hangar-console .build-form summary {
+    display: list-item;
+    min-height: 44px;
+    padding: 10px 0;
+    cursor: pointer;
+    color: #efc68f;
 }
-.hangar-console .button.primary::after {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border-top: 2px solid currentColor;
-    border-right: 2px solid currentColor;
-    rotate: 45deg;
+.hangar-console .build-form details { border-block: 1px solid var(--hangar-border); }
+.hangar-settings { padding-bottom: 14px; }
+.hangar-console .button.primary { min-height: 46px; }
+.hangar-window { margin: 0; overflow: hidden; }
+.hangar-stage {
+    display: grid;
+    place-items: center;
+    position: relative;
+    aspect-ratio: 1.38;
+    min-height: 185px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 52%, #ad864b35, transparent 62%),
+        linear-gradient(#e9cfa213 1px, transparent 1px) center / 38px 38px,
+        linear-gradient(90deg, #e9cfa213 1px, transparent 1px) center / 38px 38px,
+        #0c1119;
 }
-@media (prefers-reduced-motion: no-preference) {
-    .create-hangar { animation: create-console-arrive 420ms cubic-bezier(.18,.7,.24,1) both; }
-    .hangar-console .button.primary::after { transition: translate 160ms ease; }
-    .hangar-console .button.primary:hover::after { translate: 3px 0; }
+.hangar-reticle {
+    width: 26%;
+    aspect-ratio: 1;
+    border: 1px solid #b9935f6e;
+    transform: rotate(45deg);
+    box-shadow: inset 0 0 30px #a87d482a, 0 0 0 12px #a87d481a;
 }
-@keyframes create-console-arrive {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: none; }
+.hangar-art-ready .hangar-reticle { opacity: .14; }
+.hangar-stage img {
+    position: absolute;
+    inset: 5%;
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 15px #03060bbf);
 }
-.hangar-console .build-form, .hangar-settings { display: grid; gap: 18px; }
-.hangar-fields { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px; }
-.hangar-console label { min-width: 0; }
-.hangar-console [hidden] { display: none; }
-.hangar-console details { border-block: 1px solid #393d40; }
-.hangar-console summary { cursor: pointer; padding: 14px 0; color: #dfc395; }
-.hangar-settings { padding-bottom: 18px; }
-.hangar-quota { margin-bottom: 24px; }
-.hangar-quota .quota-grid { grid-template-columns: 1fr; }
+.hangar-window figcaption {
+    display: grid;
+    gap: 5px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--hangar-border);
+    overflow-wrap: anywhere;
+}
+.hangar-window strong {
+    color: #f9f2e7;
+    line-height: 1.1;
+    font-size: clamp(20px, 3vw, 36px);
+}
+.hangar-spec { color: #b7c0cb; }
 @media (max-width: 760px) {
-    body:has(.create-hangar)::after { top: 64%; right: -170px; }
-    .hangar-fields { grid-template-columns: 1fr; }
+    .hangar-layout { grid-template-columns: minmax(0, 1fr); }
+    .hangar-stage { aspect-ratio: 1.7; }
+}
+@media (max-width: 460px) {
+    .hangar-fields { grid-template-columns: minmax(0, 1fr); }
 }

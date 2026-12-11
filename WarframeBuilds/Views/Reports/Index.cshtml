@@ -1,0 +1,22 @@
+@model MyReportsPage
+@{ ViewData["Title"] = "Жалобы и порядочность"; }
+<section class="page-heading">
+    <h1>Жалобы и порядочность</h1>
+    <p>Ваша порядочность — <strong>@Model.Score из 100</strong>.</p>
+    <p>Каждая публикация с подтверждённым нарушением снижает оценку на 10 баллов.</p>
+</section>
+<section class="panel">
+    <h2>Последние отправленные жалобы</h2>
+    @if (Model.Reports.Count == 0)
+    {
+        <p>Вы ещё не отправляли жалоб.</p>
+    }
+    @foreach (var report in Model.Reports)
+    {
+        <article class="comment">
+            <h3><a href="@report.TargetPath">@report.TargetTitle</a></h3>
+            <p class="preline">@report.Reason</p>
+            <p>@(report.Decision switch { "confirmed" => "Подтверждена", "dismissed" => "Отклонена", _ => "На проверке" })</p>
+        </article>
+    }
+</section>

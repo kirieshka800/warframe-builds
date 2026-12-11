@@ -1,6 +1,62 @@
 @model WarframeBuilds.Controllers.ModerationPage
 @{ ViewData["Title"] = "Модерация"; }
-<h1>Модерация</h1>
+<link rel="stylesheet" href="~/css/community-library.css" asp-append-version="true" />
+<div class="admin-dashboard">
+<header class="library-heading">
+    <div><h1>Панель администратора</h1><p>Жалобы, гайды и блокировки профилей.</p></div>
+    <a class="button" href="/Builds">Каталог билдов</a>
+</header>
+<section class="panel">
+    <h2>Очередь жалоб</h2>
+    @if (Model.Pending.Count == 0) { <p>Открытых жалоб нет.</p> }
+    @foreach (var report in Model.Pending)
+    {
+        <article class="admin-row">
+            <div>
+                <span class="muted">@(report.Kind == "build" ? "Билд" : "Гайд") · @report.CreatedAt.ToString("dd.MM.yyyy HH:mm") UTC</span>
+                <h3><a href="@report.TargetPath">@report.TargetTitle</a></h3>
+                <p class="preline">@report.Reason</p>
+                @if (report.AuthorId is { Length: > 0 })
+                {
+                    <a asp-action="Admin" asp-route-profileId="@report.AuthorId">Профиль для блокировки</a>
+                }
+            </div>
+            <form action="/Admin/ReviewReport" method="post" class="actions">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@report.Id" />
+                <button class="button" name="decision" value="dismissed">Отклонить</button>
+                <button class="button primary" name="decision" value="confirmed">Подтвердить</button>
+            </form>
+        </article>
+    }
+    @if (Model.Reviewed.Count > 0)
+    {
+        <details>
+            <summary>Последние решения</summary>
+            @foreach (var report in Model.Reviewed)
+            {
+                <p><a href="@report.TargetPath">@report.TargetTitle</a> · @(report.Decision == "confirmed" ? "Подтверждена" : "Отклонена")</p>
+            }
+        </details>
+    }
+</section>
+<section class="panel">
+    <h2>Управление гайдами</h2>
+    <form action="/Admin" method="get" role="search" class="admin-search">
+        <label>Название гайда<input type="search" name="guideSearch" maxlength="150" value="@Model.GuideSearch" /></label>
+        <button class="button">Найти</button>
+    </form>
+    @if (Model.Guides.Count == 0) { <p>Гайды не найдены.</p> }
+    @foreach (var guide in Model.Guides)
+    {
+        <article class="admin-row">
+            <div><h3><a href="/Guides/Details/@guide.Id">@guide.Title</a></h3><span class="muted">@guide.Author</span></div>
+            <form asp-controller="Guides" asp-action="Delete" asp-route-id="@guide.Id" method="post" data-confirm="Удалить гайд?">
+                <button class="button danger">Удалить гайд</button>
+            </form>
+        </article>
+    }
+</section>
 <section class="panel">
     <h2>Создано сборок сегодня</h2>
     <strong>@Model.Today</strong> за сутки по UTC
@@ -10,6 +66,9 @@
               stroke-dasharray="@(Math.Clamp(100m * Model.Today / Model.DailyLimit, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture)) 100"/>
     </svg>
     <p>Обычный дневной лимит сайта — @Model.DailyLimit. Сброс лимитов и удаление сборок сохраняют статистику.</p>
+    <form asp-action="ResetDailyLimits" method="post" data-confirm="Сбросить дневные лимиты для всех пользователей?">
+        <button class="button">Сбросить дневные лимиты</button>
+    </form>
 </section>
 <section class="panel">
     <h2>Заблокировать профиль</h2>
@@ -29,3 +88,5 @@
         <form asp-action="UnbanProfile" method="post"><input type="hidden" name="profileId" value="@ban.UserId" /><button class="button">Снять блокировку</button></form></article>
     }
 </section>
+
+</div>

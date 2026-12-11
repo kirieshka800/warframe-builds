@@ -11,9 +11,7 @@ public partial class BuildsController(ApplicationDbContext db, IConfiguration co
 {
  private string OwnerId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
  private bool Owns(Build b) => OwnerId.Length>0 && b.UserId==OwnerId;
- private bool IsModerator =>
-  User.Identity?.IsAuthenticated == true && OwnerId.Length > 0 &&
-  string.Equals(OwnerId, configuration["Moderation:BuildDeletionUserId"], StringComparison.Ordinal);
+ private bool IsModerator => ModerationAccess.CanModerate(User, configuration);
 
  private bool CanDelete(Build build) => Owns(build) || (build.IsPublic && IsModerator);
 

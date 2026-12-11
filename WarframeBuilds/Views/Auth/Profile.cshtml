@@ -1,1 +1,30 @@
-@{ViewData["Title"]="Профиль";}<section class="page-heading"><span class="eyebrow">ТВОЯ МАСТЕРСКАЯ</span><h1>Сохраняй свои открытия.</h1><p>Войди, чтобы создавать билды и делиться ими с другими Тэнно.</p></section><div class="panel narrow"><h2>Локальный профиль</h2><p>Профиль хранится в cookie этого браузера до 90 дней. После удаления cookie доступ к созданным материалам восстановить нельзя. Одинаковые имена не объединяют профили. Это отдельный профиль, не аккаунт Steam.</p><form action="/auth/local" method="post">@Html.AntiForgeryToken()<label>Имя Тэнно<input name="displayName" required maxlength="50" placeholder="Например, VoidWalker"/></label><button class="button primary">Создать профиль</button></form><hr/><a class="button" href="/auth/login">Войти через Steam</a></div>
+@{ ViewData["Title"] = "Вход и создание профиля"; }
+<link rel="stylesheet" href="~/css/auth-profile.css" asp-append-version="true" />
+<section class="auth-profile" aria-labelledby="profile-title">
+    <header class="auth-profile-intro">
+        <h1 id="profile-title">Профиль<br class="auth-profile-break" /> Тэнно</h1>
+        <p>Сохраняй билды и делись гайдами с сообществом.</p>
+    </header>
+    <div class="auth-profile-options">
+        <section class="auth-profile-steam" aria-labelledby="profile-steam-title">
+            <h2 id="profile-steam-title">Вход через Steam</h2>
+            <p>Чтобы открывать свои билды и гайды с разных устройств.</p>
+            <a class="button primary" href="/auth/login">Войти через Steam <span aria-hidden="true">↗</span></a>
+        </section>
+
+        <section class="auth-profile-local" aria-labelledby="profile-local-title">
+            <h2 id="profile-local-title">Локальный профиль</h2>
+            <form action="/auth/local" method="post">
+                @Html.AntiForgeryToken()
+                <label for="profile-display-name">Имя Тэнно</label>
+                <input id="profile-display-name" name="displayName" required maxlength="50"
+                       placeholder="Например, VoidWalker" aria-describedby="local-profile-help" />
+                <p id="local-profile-help" class="auth-profile-help">
+                    Профиль хранится в cookie этого браузера до 90 дней. При удалении cookie доступ к созданным материалам теряется.
+                    Одинаковые имена не объединяют профили.
+                </p>
+                <button class="button" type="submit">Создать локальный профиль</button>
+            </form>
+        </section>
+    </div>
+</section>
