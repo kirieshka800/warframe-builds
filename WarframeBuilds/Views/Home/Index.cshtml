@@ -1,17 +1,24 @@
 @model List<Warframe>
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Hosting
 @{
     ViewData["Title"] = "Каталог и конструктор билдов";
     var recent = ViewBag.RecentBuilds as List<Build> ?? new();
+
+    string? Portrait(string? fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName)) return null;
+        var local = $"images/home/{fileName}";
+        if (System.IO.Path.GetFileName(fileName) == fileName && Hosting.WebRootFileProvider.GetFileInfo(local).Exists)
+            return Url.Content($"~/{local}");
+        return Url.RouteUrl("BuildEquipmentArt", new { fileName });
+    }
 }
 <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
 <div class="home-page">
-<div class="home-space" aria-hidden="true">
-    <div class="home-space-window">
-        <div class="home-stars"></div>
-        <div class="home-planet"></div>
-    </div>
-</div>
 <section class="home-hero" aria-labelledby="home-title" data-enter>
+    <div class="home-space" aria-hidden="true">
+        <canvas data-horizon data-home></canvas>
+    </div>
     <div class="home-intro">
         <h1 id="home-title">Билды <span>Warframe</span></h1>
         <p>Соберите варфрейм или оружие под свой стиль игры. Выбирайте моды и проверяйте вместимость и характеристики сборки.</p>
@@ -40,36 +47,96 @@
         </a>
     </nav>
 </section>
-<section class="section home-section">
-    <div class="section-title"><h2>Недавно обновлённые билды</h2><a href="/Builds">Все билды →</a></div>
-    @if(recent.Count == 0)
+<section class="home-section" aria-labelledby="latest-title">
+    <div class="section-title">
+        <h2 id="latest-title">@(recent.Count == 0 ? "Билды сообщества" : "Недавно обновлённые билды")</h2>
+        <a href="/Builds">Все билды <span aria-hidden="true">→</span></a>
+    </div>
+    @if (recent.Count == 0)
     {
-        <p class="muted">В каталоге пока нет сборок. <a href="/Builds/Create">Создать первую</a></p>
+        <div class="home-invite">
+            <div class="home-invite-copy">
+                <h3>Опубликуйте первую сборку</h3>
+                <p>Выберите варфрейм или оружие, установите моды и откройте свой билд для других игроков.</p>
+                <a class="button primary" href="/Builds/Create"><span aria-hidden="true">+</span> Создать билд</a>
+            </div>
+            <div class="home-mods" aria-hidden="true">
+                <div class="home-mod">
+                    <img src="~/images/home/ShieldMaxMod.jpg" alt="" width="256" height="256" loading="lazy" />
+                    <span>Redirection</span>
+                </div>
+                <div class="home-mod">
+                    <img src="~/images/home/PowerMaxMod.jpg" alt="" width="256" height="256" loading="lazy" />
+                    <span>Flow</span>
+                </div>
+                <div class="home-mod">
+                    <img src="~/images/home/AbilityDurationMod.jpg" alt="" width="256" height="256" loading="lazy" />
+                    <span>Continuity</span>
+                </div>
+            </div>
+        </div>
     }
-    <div class="recent-builds">
-        @foreach(var build in recent)
-        {
-            <a asp-controller="Builds" asp-action="Details" asp-route-id="@build.Id">
-                <strong>@build.Title</strong>
-                <span>@build.TargetName · @build.AuthorName</span>
-                <span>Форм: @build.FormasCount</span>
-            </a>
-        }
-    </div>
+    else
+    {
+        <div class="home-builds">
+            @foreach (var build in recent)
+            {
+                var art = Portrait(build.Warframe?.ImageName ?? build.Weapon?.ImageName);
+                <a class="home-build" asp-controller="Builds" asp-action="Details" asp-route-id="@build.Id">
+                    <div class="home-build-art @(build.IsWeapon ? "is-weapon" : "")" aria-hidden="true">
+                        @if (art != null)
+                        {
+                            <img src="@art" alt="" width="96" height="96" loading="lazy" decoding="async" data-home-art />
+                        }
+                    </div>
+                    <div class="home-build-info">
+                        <span>@build.TargetName</span>
+                        <h3>@build.Title</h3>
+                        <div class="home-build-meta"><span>@build.AuthorName</span><span>Форм: @build.FormasCount</span></div>
+                    </div>
+                    <span class="home-build-arrow" aria-hidden="true">↗</span>
+                </a>
+            }
+        </div>
+    }
 </section>
-<section class="section home-section home-arsenal">
-    <div class="section-title"><h2>Билды по варфрейму</h2><a href="/Database">Весь арсенал →</a></div>
-    <div class="card-grid">
-        @foreach(var frame in Model)
+<section class="home-section home-arsenal" aria-labelledby="frames-title">
+    <div class="section-title">
+        <h2 id="frames-title">Билды по варфрейму</h2>
+        <a href="/Database">Весь арсенал <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="home-frames">
+        @foreach (var frame in Model)
         {
-            <a class="equipment-card" href="/Builds?kind=warframe&amp;targetId=@frame.Id">
-                <h3>@frame.Name</h3><span class="card-link">Смотреть билды →</span>
+            var art = Portrait(frame.ImageName);
+            <a class="home-frame" data-frame="@frame.Name" href="/Builds?kind=warframe&amp;targetId=@frame.Id">
+                @if (art != null)
+                {
+                    <img src="@art" alt="" width="512" height="512" loading="lazy" decoding="async" data-home-art />
+                }
+                <h3>@frame.Name</h3>
+                <div class="home-stats">
+                    <span title="Базовое здоровье">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.5C-2 6.7 5.9-.8 12 5.8 18.1-.8 26 6.7 20.4 12.5Z"/></svg>
+                        <span class="home-sr">Здоровье</span>@frame.BaseHealth
+                    </span>
+                    <span title="Базовый щит">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.6 5.4v6c0 4.9 4.7 8.6 8.4 10.6 3.7-2 8.4-5.7 8.4-10.6v-6ZM12 5v13.6c-3-1.9-5.8-4.2-5.8-7.3V7.2Z" fill-rule="evenodd"/></svg>
+                        <span class="home-sr">Щит</span>@frame.BaseShield
+                    </span>
+                </div>
+                <span class="home-frame-link">Билды <span aria-hidden="true">→</span></span>
             </a>
         }
     </div>
+    @if (Model.Count == 0)
+    {
+        <p class="muted">В арсенале пока нет варфреймов.</p>
+    }
 </section>
 </div>
 
 @section Scripts {
+    <script src="~/horizon/horizon.js" asp-append-version="true" defer></script>
     <script src="~/js/home-scroll.js" asp-append-version="true" defer></script>
 }

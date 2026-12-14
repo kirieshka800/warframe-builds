@@ -13,7 +13,12 @@ public class HomeController(ApplicationDbContext db,WarframeApiService api,IConf
  {
   ViewBag.FrameCount=await db.Warframes.CountAsync();ViewBag.WeaponCount=await db.Weapons.CountAsync();ViewBag.ModCount=await db.Mods.CountAsync();ViewBag.BuildCount=await db.Builds.CountAsync(build => build.IsPublic);
   ViewBag.RecentBuilds=await db.Builds.Where(build => build.IsPublic).Include(x=>x.Warframe).Include(x=>x.Weapon).OrderByDescending(x=>x.UpdatedAt).ThenByDescending(x=>x.Id).Take(6).AsNoTracking().ToListAsync();
-  return View(await db.Warframes.OrderBy(x=>x.Name).Take(8).AsNoTracking().ToListAsync());
+  var frames = await db.Warframes
+      .AsNoTracking()
+      .OrderBy(_ => EF.Functions.Random())
+      .Take(8)
+      .ToListAsync();
+  return View(frames);
  }
  [HttpPost,Authorize]public async Task<IActionResult> SyncData()
  {
